@@ -1,0 +1,1 @@
+make flash ESPTOOL_PORT=/dev/ttyACM0 ESPTOOL_BINDIR=./
