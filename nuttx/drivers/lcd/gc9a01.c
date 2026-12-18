@@ -345,62 +345,11 @@ static void gc9a01_cmddata(FAR struct gc9a01_dev_s *dev, uint8_t cmd,
 
 static void gc9a01_init(FAR struct gc9a01_dev_s *dev)
 {
-  gc9a01_sendcmd(dev, GC9A01_SWRESET);
-  up_mdelay(120);
-  gc9a01_sendcmd(dev, GC9A01_ENIREG2);
-  gc9a01_cmddata(dev, 0xeb, (const uint8_t *) "\x14", 1);
-  gc9a01_sendcmd(dev, GC9A01_ENIREG1);
-  gc9a01_sendcmd(dev, GC9A01_ENIREG2);
-  gc9a01_cmddata(dev, 0xeb, (const uint8_t *) "\x14", 1);
-  gc9a01_cmddata(dev, 0x84, (const uint8_t *) "\x40", 1);
-  gc9a01_cmddata(dev, 0x85, (const uint8_t *) "\xFF", 1);
-  gc9a01_cmddata(dev, 0x86, (const uint8_t *) "\xFF", 1);
-  gc9a01_cmddata(dev, 0x87, (const uint8_t *) "\xFF", 1);
-  gc9a01_cmddata(dev, 0x88, (const uint8_t *) "\x0A", 1);
-  gc9a01_cmddata(dev, 0x89, (const uint8_t *) "\x21", 1);
-  gc9a01_cmddata(dev, 0x8a, (const uint8_t *) "\x00", 1);
-  gc9a01_cmddata(dev, 0x8b, (const uint8_t *) "\x80", 1);
-  gc9a01_cmddata(dev, 0x8c, (const uint8_t *) "\x01", 1);
-  gc9a01_cmddata(dev, 0x8d, (const uint8_t *) "\x01", 1);
-  gc9a01_cmddata(dev, 0x8e, (const uint8_t *) "\xFF", 1);
-  gc9a01_cmddata(dev, 0x8f, (const uint8_t *) "\xFF", 1);
-  gc9a01_cmddata(dev, 0xb6, (const uint8_t *) "\x00\x00", 2);
-  gc9a01_cmddata(dev, 0x3a, (const uint8_t *) "\x55", 1);
-  gc9a01_cmddata(dev, 0x90, (const uint8_t *) "\x08\x08\x08\x08", 4);
-  gc9a01_cmddata(dev, 0xbd, (const uint8_t *) "\x06", 1);
-  gc9a01_cmddata(dev, 0xbc, (const uint8_t *) "\x00", 1);
-  gc9a01_cmddata(dev, 0xff, (const uint8_t *) "\x60\x01\x04", 3);
-  gc9a01_cmddata(dev, 0xc3, (const uint8_t *) "\x13", 1);
-  gc9a01_cmddata(dev, 0xc4, (const uint8_t *) "\x13", 1);
-  gc9a01_cmddata(dev, 0xc9, (const uint8_t *) "\x22", 1);
-  gc9a01_cmddata(dev, 0xbe, (const uint8_t *) "\x11", 1);
-  gc9a01_cmddata(dev, 0xe1, (const uint8_t *) "\x10\x0E", 2);
-  gc9a01_cmddata(dev, 0xdf, (const uint8_t *) "\x21\x0c\x02", 3);
-  gc9a01_cmddata(dev, 0xf0, (const uint8_t *) "\x45\x09\x08\x08\x26\x2A", 6);
-  gc9a01_cmddata(dev, 0xf1, (const uint8_t *) "\x43\x70\x72\x36\x37\x6F", 6);
-  gc9a01_cmddata(dev, 0xf2, (const uint8_t *) "\x45\x09\x08\x08\x26\x2A", 6);
-  gc9a01_cmddata(dev, 0xf3, (const uint8_t *) "\x43\x70\x72\x36\x37\x6F", 6);
-  gc9a01_cmddata(dev, 0xed, (const uint8_t *) "\x1B\x0B", 2);
-  gc9a01_cmddata(dev, 0xae, (const uint8_t *) "\x77", 1);
-  gc9a01_cmddata(dev, 0xcd, (const uint8_t *) "\x63", 1);
-  gc9a01_cmddata(dev, 0x70, (const uint8_t *)
-                 "\x07\x07\x04\x0E\x0F\x09\x07\x08\x03", 9);
-  gc9a01_cmddata(dev, 0xe8, (const uint8_t *) "\x34", 1);
-  gc9a01_cmddata(dev, 0x62, (const uint8_t *)
-                 "\x18\x0D\x71\xED\x70\x70\x18\x0F\x71\xEF\x70\x70", 12);
-  gc9a01_cmddata(dev, 0x63, (const uint8_t *)
-                 "\x18\x11\x71\xF1\x70\x70\x18\x13\x71\xF3\x70\x70", 12);
-  gc9a01_cmddata(dev, 0x64, (const uint8_t *)
-                 "\x28\x29\xF1\x01\xF1\x00\x07", 7);
-  gc9a01_cmddata(dev, 0x66, (const uint8_t *)
-                 "\x3C\x00\xCD\x67\x45\x45\x10\x00\x00\x00", 10);
-  gc9a01_cmddata(dev, 0x67, (const uint8_t *)
-                 "\x00\x3C\x00\x00\x00\x01\x54\x10\x32\x98", 10);
-  gc9a01_cmddata(dev, 0x74, (const uint8_t *)
-                 "\x10\x85\x80\x00\x00\x4E\x00", 7);
-  gc9a01_cmddata(dev, 0x98, (const uint8_t *) "\x3e\x07", 2);
-  gc9a01_sendcmd(dev, GC9A01_TEON);
-  up_mdelay(120);
+  gc9a01_setorientation(dev);       /* 0x36, 0x48 */
+  gc9a01_bpp(dev, GC9A01_BPP);      /* 0x3a, 0x55 */
+  gc9a01_sleep(dev, false);         /* 0x11，等待 120ms */
+  gc9a01_display(dev, true);        /* 0x29 */
+  up_mdelay(50);
 }
 
 /****************************************************************************
@@ -428,7 +377,6 @@ static void gc9a01_sleep(FAR struct gc9a01_dev_s *dev, bool sleep)
 static void gc9a01_display(FAR struct gc9a01_dev_s *dev, bool on)
 {
   gc9a01_sendcmd(dev, on ? GC9A01_DISPON : GC9A01_DISPOFF);
-  gc9a01_sendcmd(dev, GC9A01_INVON);
 }
 
 /****************************************************************************
@@ -522,7 +470,7 @@ static void gc9a01_bpp(FAR struct gc9a01_dev_s *dev, int bpp)
 
   if (dev->bpp != bpp)
     {
-      depth = bpp / 2 - 3;
+	    depth = bpp == 16 ? 0x55 : bpp / 2 - 3;
       gc9a01_sendcmd(dev, GC9A01_COLMOD);
       gc9a01_select(dev->spi, 8);
       SPI_SEND(dev->spi, depth);
@@ -893,10 +841,6 @@ FAR struct lcd_dev_s *gc9a01_lcdinitialize(FAR struct spi_dev_s *spi)
   /* Init the hardware and clear the display */
 
   gc9a01_init(priv);
-  gc9a01_sleep(priv, false);
-  gc9a01_bpp(priv, GC9A01_BPP);
-  gc9a01_setorientation(priv);
-  gc9a01_display(priv, true);
   gc9a01_fill(priv, 0xffff);
 
   return &priv->dev;
