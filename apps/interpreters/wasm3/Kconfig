@@ -1,0 +1,63 @@
+############################################################################
+# apps/interpreters/wasm3/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config INTERPRETERS_WASM3
+	tristate "WASM3 Webassembly Runtime"
+	default n
+
+if INTERPRETERS_WASM3
+
+config INTERPRETERS_WASM3_PRIORITY
+	int "WASM3 Webassembly priority"
+	default 100
+
+config INTERPRETERS_WASM3_STACKSIZE
+	int "WASM3 Webassembly stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config INTERPRETERS_WASM3_CODEPAGE
+	int "WASM3 code page align size"
+	default 512
+
+config INTERPRETERS_WASM3_FIXEDHEAP
+	int "WASM3 Fixed heap size"
+	default 0
+	---help---
+		0 : Use malloc/free instead of internal heap
+
+config INTERPRETERS_WASM3_LOG
+	bool "WASM3 log"
+	default n
+
+if INTERPRETERS_WASM3_LOG
+
+config INTERPRETERS_WASM3_LOG_VERBOSE
+	bool "WASM3 log verbose"
+	default n
+
+endif # INTERPRETERS_WASM3_LOG
+
+endif # INTERPRETERS_WASM3

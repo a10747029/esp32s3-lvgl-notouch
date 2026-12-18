@@ -1,0 +1,54 @@
+############################################################################
+# drivers/wireless/ieee802154/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if DRIVERS_IEEE802154
+
+config IEEE802154_MRF24J40
+	bool "Microchip MRF24J40 IEEE 802.15.4 transceiver"
+	default n
+	---help---
+		This selection enables support for the Microchip MRF24J40 device.
+
+source "drivers/wireless/ieee802154/mrf24j40/Kconfig"
+
+config IEEE802154_AT86RF233
+	bool "ATMEL RF233 IEEE 802.15.4 transceiver"
+	default n
+	depends on EXPERIMENTAL
+	---help---
+		This selection enables support for the Atmel RF233 device.
+
+source "drivers/wireless/ieee802154/at86rf23x/Kconfig"
+
+config IEEE802154_XBEE
+	bool "XBee IEEE 802.15.4 Radio (w/ MAC)"
+	default n
+	---help---
+		This selection enables support for the XBee Radio device.
+
+source "drivers/wireless/ieee802154/xbee/Kconfig"
+
+endif # DRIVERS_IEEE802154

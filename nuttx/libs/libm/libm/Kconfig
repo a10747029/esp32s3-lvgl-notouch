@@ -1,0 +1,115 @@
+############################################################################
+# libs/libm/libm/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+# These are library functions that may be overridden by architecture-
+# specific implementations.  Not all architectures support implementations
+# for every library function.
+
+# Default settings for C library functions that may be replaced with
+# architecture-specific versions.
+
+config LIBM_ARCH_CEIL
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_FLOOR
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_NEARBYINT
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_RINT
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_ROUND
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_TRUNC
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_CEILF
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_FLOORF
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_NEARBYINTF
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_RINTF
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_ROUNDF
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_TRUNCF
+	bool
+	default n
+	depends on LIBM
+
+config LIBM_ARCH_FABSF
+	bool
+	default n
+
+config LIBM_ARCH_SQRTF
+	bool
+	default n
+
+config LIBM_ARCH_FMAF
+	bool
+	default n
+	depends on LIBM
+
+# One or more the of above may be selected by architecture specific logic
+
+if ARCH_ARM
+source "libs/libm/libm/arm/Kconfig"
+endif
+
+if ARCH_RISCV
+source "libs/libm/libm/risc-v/Kconfig"
+endif

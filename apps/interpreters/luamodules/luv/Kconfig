@@ -1,0 +1,51 @@
+############################################################################
+# apps/interpreters/luamodules/luv/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config LUA_LUV_MODULE
+	bool "Lua Luv module"
+	default n
+	depends on INTERPRETERS_LUA && LIBUV
+	depends on LIBC_EXECFUNCS
+	depends on LIBC_NETDB
+	depends on NET
+	depends on NETDEV_IFINDEX
+	depends on NET_SOCKOPTS
+	depends on NET_TCP
+	depends on NET_UDP
+	depends on FS_LINKS
+	depends on SCHED_HAVE_PARENT
+	---help---
+		Bare libuv bindings for Lua
+
+if LUA_LUV_MODULE
+
+config LUA_LUV_VERSION
+	string "Luv version"
+	default "1.44.2-1"
+	---help---
+		Luv release version to fetch and build.
+
+endif # LUA_LUV_MODULE

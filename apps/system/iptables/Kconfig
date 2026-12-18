@@ -1,0 +1,58 @@
+############################################################################
+# apps/system/iptables/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config SYSTEM_IPTABLES
+	tristate "'iptables' command"
+	default n
+	depends on NET_IPTABLES && NET_IPv4
+	select NETUTILS_NETLIB
+	---help---
+		Enable support for the 'iptables' command.
+
+config SYSTEM_IP6TABLES
+	tristate "'ip6tables' command"
+	default n
+	depends on NET_IPTABLES && NET_IPv6
+	select NETUTILS_NETLIB
+	---help---
+		Enable support for the 'ip6tables' command.
+
+if SYSTEM_IPTABLES || SYSTEM_IP6TABLES
+
+config SYSTEM_IPTABLES_PRIORITY
+	int "iptables & ip6tables task priority"
+	default 100
+
+config SYSTEM_IPTABLES_STACKSIZE
+	int "iptables & ip6tables stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config SYSTEM_IPTABLES_LOCK_FILE_PATH
+	string "File lock path to prevent concurrent overwrite"
+	default "/tmp/iptables.lock"
+	depends on FS_LOCK_BUCKET_SIZE > 0
+
+endif

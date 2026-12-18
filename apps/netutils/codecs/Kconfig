@@ -1,0 +1,82 @@
+############################################################################
+# apps/netutils/codecs/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config NETUTILS_CODECS
+	bool "CODEC Library"
+	default n
+	---help---
+		Enables the netutils/code library: Base64 coding, URL coding, MD5.
+
+if NETUTILS_CODECS
+
+config CODECS_BASE64
+	bool "Base 64 Support"
+	default n
+	---help---
+		Enables support for the following interfaces: base64_encode(),
+		base64_decode(), base64w_encode(), base64w_decode(),
+		base64url_encode(), and base64url_decode(),
+
+		Contributed NuttX by Darcy Gong.
+
+config CODECS_HASH_MD5
+	bool "MD5 Support"
+	default n
+	---help---
+		Enables support for the following interfaces: md5_init(),
+		md5_update(), md5_final(), md5_transform(), md5_sum() and
+		md5_hash()
+
+		Contributed NuttX by Darcy Gong.
+
+config CODECS_URLCODE
+	bool "URL Decode Support"
+	default n
+	---help---
+		Enables support for the following interfaces: urlencode() and
+		urldecode()
+
+		Contributed NuttX by Darcy Gong.
+
+config CODECS_URLCODE_NEWMEMORY
+	bool "URL Allocating Decode Support"
+	default n
+	---help---
+		Enables support for the following interfaces: url_encode() and
+		url_decode()
+
+		Contributed NuttX by Darcy Gong.
+
+config CODECS_AVR_URLCODE
+	bool "URL Raw Decode Support"
+	default n
+	---help---
+		Enables support for the following interfaces: urlrawdecode() and
+		urlrawencode()
+
+		Contributed NuttX by Darcy Gong.
+
+endif

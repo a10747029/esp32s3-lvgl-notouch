@@ -1,0 +1,67 @@
+############################################################################
+# apps/system/gnsspps/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config SYSTEM_GNSSPPS
+	tristate "GNSS PPS clock discipline (gnsspps)"
+	default n
+	depends on PTP_CLOCK && CLOCK_ADJTIME && GNSSUTILS_MINMEA_LIB
+	---help---
+		Discipline a PTP clock (/dev/ptpX) to the PPS output of a GNSS
+		receiver.  Each PPS edge is time stamped in hardware by an
+		external time stamp (EXTTS) input of the clock, for example
+		the PPS disciplined software clock PTP_PPS, and a PI servo
+		steers the clock frequency to align it with the pulses.  The
+		whole seconds are taken from the NMEA RMC/ZDA sentences of
+		the receiver, parsed with the minmea library
+		(GNSSUTILS_MINMEA_LIB).  Optionally CLOCK_REALTIME follows
+		the clock.
+
+		Boards that each run gnsspps with their own GNSS receiver (or
+		a shared PPS signal) end up on the same UTC time scale.
+
+if SYSTEM_GNSSPPS
+
+config SYSTEM_GNSSPPS_PROGNAME
+	string "Program name"
+	default "gnsspps"
+
+config SYSTEM_GNSSPPS_PRIORITY
+	int "gnsspps task priority"
+	default 200
+	---help---
+		The time stamps are latched by hardware, so the priority does
+		not affect the accuracy.  A high priority makes the frequency
+		corrections happen right after each pulse.
+
+config SYSTEM_GNSSPPS_STACKSIZE
+	int "gnsspps stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config SYSTEM_GNSSPPS_DEVPATH
+	string "Default PTP clock device"
+	default "/dev/ptp0"
+
+endif # SYSTEM_GNSSPPS

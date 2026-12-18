@@ -1,0 +1,53 @@
+<!--
+ Documentation/_templates/layout.html
+
+ Licensed to the Apache Software Foundation (ASF) under one or more
+ contributor license agreements.  See the NOTICE file distributed with
+ this work for additional information regarding copyright ownership.  The
+ ASF licenses this file to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance with the
+ License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+ License for the specific language governing permissions and limitations
+ under the License.
+-->
+
+{% extends "!layout.html" %}
+{% block sidebartitle %}
+  {#- Sphinx passes the logo as `logo_url`; it used to be `logo`, and when
+      that changed this template quietly stopped rendering the mark at all,
+      leaving only the theme's house icon.  Accept both so the logo shows on
+      either. -#}
+  {%- set nuttx_logo = logo_url if logo_url else (pathto('_static/' + logo, 1) if logo else none) %}
+
+  <a href="{{ pathto(master_doc) }}" class="nuttx-brand">
+    {% if nuttx_logo %}
+      <img src="{{ nuttx_logo }}" class="logo" alt="{{ _('NuttX logo') }}"/>
+    {% endif %}
+    {% if not theme_logo_only %}
+      <span class="nuttx-brand-name">{{ project }}</span>
+    {% endif %}
+  </a>
+
+  <div class="version-selector">
+    <label class="nuttx-version-label" for="nuttx-version">{{ _('Version') }}</label>
+    <select id="nuttx-version"
+            onchange="javascript:location.href = this.value;">
+    {#- The Makefile builds this list as "latest,$(NUTTX_VERSIONS)", so an
+        unset NUTTX_VERSIONS leaves a trailing comma and an empty entry.
+        Dropping the blanks here keeps a nameless option pointing at ./../
+        out of the menu. -#}
+    {% for nuttx_version in nuttx_versions.split(',') if nuttx_version.strip() %}
+    {%- set nuttx_version = nuttx_version.strip() %}
+    <option value="{{ url_root }}../{{ nuttx_version }}" {% if nuttx_version == version %}selected="selected"{% endif %}>{{ nuttx_version }}</option>
+    {% endfor %}
+    </select>
+  </div>
+
+  {% include "searchbox.html" %}
+{% endblock %}

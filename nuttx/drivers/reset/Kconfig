@@ -1,0 +1,113 @@
+############################################################################
+# drivers/reset/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config RESET
+	bool
+	default n
+	---help---
+		This selection enables building of the "upper-half" reset driver.
+		Selected by the drivers that need it, not chosen directly.
+
+config RESET_RPMSG
+	bool "Reset rpmsg driver support"
+	depends on RPTUN
+	select RESET
+	default n
+	---help---
+		This selection enables rpmsg support for reset.
+
+config RESET_PROCFS
+	bool "Reset procfs entry"
+	depends on RESET && FS_PROCFS && FS_PROCFS_REGISTER
+	default n
+	---help---
+		Create /proc/reset, listing every registered reset controller and,
+		for those that supply a get_line method, one line per reset line
+		in key:value form.
+
+		status() reads one line at a time, but nothing else in the
+		interface says how many lines a controller has or what any of them
+		is called, so without this the only way to see which peripherals
+		are held is a program that knows the numbering already.
+
+config RESET_IPC
+	bool
+	select RESET
+	default n
+	---help---
+		RESET_IPC provides the multicore panic/reset coordination
+		mechanism (pause/panic/poweroff/stop handshake over a pair of
+		shared status words plus an IPI) shared by transports such as
+		RPTUN and RPMSG_BMP.  Each registered channel also exposes the
+		peer core to the reset framework, with one reset line per reset
+		reason (line id == BOARDIOC_SOFTRESETCAUSE_xxx).  It is selected
+		automatically by the transports that use it.
+
+if RESET_IPC
+
+choice RESET_IPC_AUTO_RESET
+	prompt "reset_ipc auto reset peer"
+	default RESET_IPC_AUTO_RESET_IN_REBOOT_NOTIFIER if BMP
+	default RESET_IPC_AUTO_RESET_IN_PANIC_NOTIFIER if !BMP
+
+config RESET_IPC_AUTO_RESET_DISABLE
+	bool "reset_ipc auto reset feature disabled"
+	---help---
+		Neither a panic nor a reboot of this core takes the peer down.
+
+config RESET_IPC_AUTO_RESET_IN_PANIC_NOTIFIER
+	bool "reset_ipc panic other core in panic notifier"
+	---help---
+		Pause the peer at PANIC_KERNEL and panic it at
+		PANIC_KERNEL_FINAL, before this core's coredump, then
+		reboot/poweroff it in the reboot notifier. This mode is used
+		for the case that the main core does the coredump after
+		panicking all the peer cores.
+
+config RESET_IPC_AUTO_RESET_IN_REBOOT_NOTIFIER
+	bool "reset_ipc panic other core in reboot notifier"
+	---help---
+		Panic/Reboot/Poweroff the peer all in the reboot notifier,
+		after this core's coredump. This mode is used for the case
+		that every core does its coredump by itself.
+
+endchoice # RESET_IPC_AUTO_RESET
+
+config RESET_IPC_REMOTE_PANIC_SILENT
+	bool "Silence syslog on remote-triggered panic"
+	default n
+	---help---
+		When a remote core triggers a panic on this core, silence
+		all syslog output by setting logmask to LOG_NONE.  The log
+		mask is restored at PANIC_KERNEL_FINAL before coredump and
+		RAMLOG dump, so only the originating core's crash log is
+		printed during the panic sequence.
+
+config RESET_IPC_STATUS_TIMEOUT_MS
+	int "reset_ipc status timeout ms"
+	default 5000
+
+endif # RESET_IPC

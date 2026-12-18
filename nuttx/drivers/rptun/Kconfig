@@ -1,0 +1,144 @@
+############################################################################
+# drivers/rptun/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menuconfig RPTUN
+	bool "Remote Proc Tunnel Driver Support"
+	default n
+	select RPMSG_VIRTIO
+	select RESET_IPC
+	---help---
+		RPTUN driver is used for multi-cores' communication.
+
+if RPTUN
+
+config RPTUN_BMP
+	bool "rptun bmp support"
+	default n
+	---help---
+		This is a rptun driver for communications in bmp
+		environments. With this driver, Each ends communicate with each
+		other by using the native rpmsg
+		or various Rpmsg services have been implemented in NuttX.
+
+config RPTUN_IVSHMEM
+	bool "rptun ivshmem support"
+	default n
+	depends on IVSHMEM && DEV_SIMPLE_ADDRENV
+	---help---
+		This is rptun driver based on ivshmem.
+
+if RPTUN_IVSHMEM
+
+config RPTUN_IVSHMEM_NAME
+	string "rptun ivshmem name"
+	---help---
+		Using this config to custom the rptun ivshmem cpuname and role,
+		using ";" to split the names.
+		For example, if RPTUN_IVSHMEM_CPUNAME = "0:cpu1:m;1:cpu2:s" and pass
+		two ivshmem devices to the qemu, we will get two rptun ivshmem
+		drivers with ivshmem device match id: [0, 1],
+		remote cpu names: ["cpu1", "cpu2"] and roles: ["master", "slave"']
+
+config RPTUN_IVSHMEM_BUFFSIZE
+	int "rptun ivshmem rpmsg buffer size"
+	default 2048
+	---help---
+		The rpmsg buffer size in resource table, the RX and TX buffer size
+		are same for now.
+
+config RPTUN_IVSHMEM_BUFFNUM
+	int "rptun ivshmem rpmsg buffer number"
+	default 8
+	---help---
+		The rpmsg buffer number in resource table, the RX and TX buffer number
+		are same for now.
+
+config RPTUN_IVSHMEM_RPMB_PATH
+	string "rptun ivshmem backend eMMC RPMB device path"
+	depends on DRIVERS_VHOST_RPMB
+	default "/dev/mmcsd0rpmb"
+	---help---
+		Path of the backend eMMC RPMB partition opened by the vhost-rpmb
+		driver on the device side. It is published into the RPMB vdev
+		config space (struct vhost_rpmb_config_s) of the ivshmem resource
+		table so the vhost-rpmb probe can open the real RPMB block device.
+
+endif
+
+config RPTUN_START_SYNC
+	bool "rptun start devices synchronously"
+	default n
+	---help---
+		By default rptun spawns a short lived "rptun" kernel thread on every
+		start to bring the remote proc up and to wait for the peer to publish
+		VIRTIO_CONFIG_STATUS_DRIVER_OK.  Each start/stop cycle therefore
+		allocates and releases a TCB and a stack, and the stop path has to
+		SIGKILL the thread out of its peer wait.
+
+		Enable this option to run the whole sequence inline in the caller's
+		context instead.  No thread is created and a start/stop cycle performs
+		no dynamic allocation at all.
+
+		Be aware of the trade-off: the caller blocks until the peer has
+		driven every virtio device in the resource table, forever if the
+		peer has no driver for one of them.
+		With RPTUN_IS_AUTOSTART this stalls board bring-up, and when entered
+		through RPTUNIOC_START (rptun_boot()) the global rptun lock is held for
+		the whole wait, which blocks rptun_reset()/rptun_poweroff() on every
+		rptun instance, including from the panic notifier.
+
+		Only select this when the peer is known to be up before this side
+		starts, or when stalling the caller is acceptable.
+
+config RPTUN_PRIORITY
+	int "rptun thread priority"
+	default 224
+
+config RPTUN_STACKSIZE
+	int "rptun stack size"
+	default 8192 if ARCH_64BIT
+	default 4096
+
+config RPTUN_LOADER
+	bool "rptun loader support"
+	default n
+
+config RPTUN_TRACE_DUMP
+	bool "rptun dump remote core's syslog"
+	default y
+	depends on SYSLOG_RPMSG_SERVER
+	---help---
+		Print the remote core's syslog buffer (its RSC_TRACE entry) on
+		halt and on RPTUNIOC_DUMP.
+
+config RPTUN_RSC_DUMP
+	bool "rptun dump the resource table"
+	default n
+	---help---
+		Let RPTUNIOC_DUMP with RPTUN_DUMP_RSC print the resource table
+		through rptun_dump_resource().
+
+endif # RPTUN

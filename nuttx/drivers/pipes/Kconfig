@@ -1,0 +1,70 @@
+############################################################################
+# drivers/pipes/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menuconfig PIPES
+	bool "FIFO and named pipe drivers"
+	default n
+	---help---
+		FIFO and named pipe drivers.  Standard interfaces are declared
+		in include/unistd.h
+
+if PIPES
+
+config DEV_PIPE_MAXSIZE
+	int "Maximum pipe/FIFO size"
+	default 65535
+	---help---
+		Maximum configurable size of a pipe or FIFO at runtime.
+
+config DEV_PIPE_SIZE
+	int "Default pipe size"
+	default 1024 if !DEFAULT_SMALL
+	default 256 if DEFAULT_SMALL
+	---help---
+		Sets the default size of the pipe ringbuffer in bytes.  A value of
+		zero disables pipe support.
+
+config DEV_FIFO_SIZE
+	int "Default FIFO size"
+	default 1024 if !DEFAULT_SMALL
+	default 256 if DEFAULT_SMALL
+	---help---
+		Sets the default size of the FIFO ringbuffer in bytes.  A value of
+		zero disables FIFO support.
+
+config DEV_PIPE_VFS_PATH
+	string "Path to the pipe device"
+	default "/var/pipe"
+	---help---
+		The path to where pipe device will exist in the VFS namespace.
+
+config DEV_PIPE_NPOLLWAITERS
+	int "number of threads for waiting POLL events"
+	default 2
+	---help---
+		Maximum number of threads that can be waiting for POLL events
+
+endif # PIPES

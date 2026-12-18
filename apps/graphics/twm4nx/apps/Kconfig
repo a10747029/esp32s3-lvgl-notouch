@@ -1,0 +1,76 @@
+############################################################################
+# apps/graphics/twm4nx/apps/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+comment "Twm4Nx Applications"
+
+config TWM4NX_CALIBRATION
+	bool "Touchscreen"
+	default y
+	depends on TWM4NX_TOUCHSCREEN
+	---help---
+		Enable support for the touchscreen calibration display.
+
+if TWM4NX_CALIBRATION
+
+config TW4NX_STARTUP_CALIB
+	bool "Calibrate on startup"
+	default n
+	---help---
+		Bring up the calibration display automatically on startup.  This
+		option is necessary if no stored calibration data is provided and
+		the window manager is not usable without calibration.  Otherwise,
+		calibration can be performed later via the Twm4Nx main menu.
+
+endif # TWM4NX_CALIBRATION
+
+config TWM4NX_NXTERM
+	bool "NxTerm Window"
+	default y
+	depends on NXTERM && NSH_LIBRARY
+	---help---
+		Enable support for the NxTerm window which provides a text window
+		in which you can interact with NSH.
+
+if TWM4NX_NXTERM
+endif # TWM4NX_NXTERM
+
+config TWM4NX_CLOCK
+	bool "Retro segment LCD clock"
+	default y
+	select GRAPHICS_SLCD
+	---help---
+		Enable support for the LCD clock window based on the retro segment
+		LCD driver of apps/graphics/slcd.
+
+if TWM4NX_CLOCK
+
+config TWM4NX_CLOCK_HEIGHT
+	int "LCD clock height"
+	default 64
+	---help---
+		Fixed height of the LCD clock.  The clock window is not re-sizeable.
+
+endif # TWM4NX_CLOCK

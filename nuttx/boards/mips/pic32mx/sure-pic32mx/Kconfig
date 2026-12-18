@@ -1,0 +1,61 @@
+############################################################################
+# boards/mips/pic32mx/sure-pic32mx/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_SUREPIC32MX
+
+choice
+	prompt "Select Sure PIC32MX Board"
+	default ARCH_DBDP11215
+
+config ARCH_DBDP11215
+	bool "DB_DP11215 PIC32 Storage Demo Board"
+	select ARCH_HAVE_LEDS
+	---help---
+		DB_DP11215 PIC32 Storage Demo Board
+
+		- PIC32MX44F512H
+		- SD card slot
+		- RS-2323 Interface
+		- USB (MINI-B)
+		- 2x16 LCD display
+		- Three tactile switches
+		- Four user LEDs
+
+config ARCH_DBDP11212
+	bool "DB-DP11212 PIC32 General Purpose Demo Board"
+	---help---
+		DB-DP11212 PIC32 General Purpose Demo Board
+
+		- PIC32MX44F512H
+		- LM75A temperature sensor and temperature resistor (NTC-SMD thermistor)
+		- SPI FLASH: AT25DF041A
+		- USB (MINI-B)
+		- 2x16 LCD display
+		- 4 digit, 8 segment LED display
+		- Three tactile switches
+
+endchoice
+endif

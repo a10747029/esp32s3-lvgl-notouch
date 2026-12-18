@@ -1,0 +1,44 @@
+############################################################################
+# apps/examples/cromfs/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config EXAMPLES_CROMFS
+	bool "CROMFS Example"
+	default n
+	depends on FS_CROMFS && BUILD_FLAT
+	---help---
+		Enable the CROMFS loader example
+
+		NOTE:  This example simple creates a CROMFS image.  There is no
+		program to be executed.  If properly constructed, it should provide
+		the in-memory, compressed file system image used by the CROMFS file
+		system.
+
+		From the NSH command line, this file system can be mounted like:
+
+		  nsh> mount -t cromfs /mnt/cromfs
+
+		NOTE:  Since this example does export symbols used with the OS, it
+		can only be used in the FLAT build mode.

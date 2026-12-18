@@ -1,0 +1,85 @@
+############################################################################
+# boards/arm/samv7/same70-xplained/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_SAME70_XPLAINED
+
+config SAME70XPLAINED_CLICKSHIELD
+	bool "Mikroe Click Shield"
+	default n
+	---help---
+		In the mrf24j40-starhub configuration, a click shield from
+		MikroElectronika was used along with a Click "Bee" module.  The
+		click shield supports two click shields.
+
+config SAME70XPLAINED_MB1_SPI
+	bool
+	default n
+
+config SAME70XPLAINED_MB2_SPI
+	bool
+	default n
+
+choice
+	prompt "mikroBUS1 Click"
+	depends on SAME70XPLAINED_CLICKSHIELD
+	default SAME70XPLAINED_MB1_NONE
+
+config SAME70XPLAINED_MB1_NONE
+	bool "None"
+
+config SAME70XPLAINED_MB1_BEE
+	bool "MRF24J40 Bee in mikroBUS1"
+	depends on IEEE802154_MRF24J40
+	select SAME70XPLAINED_MB1_SPI
+
+config SAME70XPLAINED_MB1_XBEE
+	bool "XBee in mikroBUS1"
+	depends on IEEE802154_XBEE
+	select SAME70XPLAINED_MB1_SPI
+
+endchoice # mikroBUS1 Click
+
+choice
+	prompt "mikroBUS2 Click"
+	depends on SAME70XPLAINED_CLICKSHIELD
+	default SAME70XPLAINED_MB2_NONE
+
+config SAME70XPLAINED_MB2_NONE
+	bool "None"
+
+config SAME70XPLAINED_MB2_BEE
+	bool "MRF24J40 Bee in mikroBUS2"
+	depends on IEEE802154_MRF24J40
+	select SAME70XPLAINED_MB2_SPI
+
+config SAME70XPLAINED_MB2_XBEE
+	bool "XBee in mikroBUS2"
+	depends on IEEE802154_XBEE
+	select SAME70XPLAINED_MB2_SPI
+
+endchoice # mikroBUS2 Click
+
+endif # ARCH_BOARD_SAME70_XPLAINED

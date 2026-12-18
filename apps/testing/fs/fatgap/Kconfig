@@ -1,0 +1,69 @@
+############################################################################
+# apps/testing/fs/fatgap/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config TESTING_FATGAP
+	tristate "FAT file system test"
+	default n
+	depends on FS_FAT && FSUTILS_MKFATFS && BOARDCTL_MKRD
+	---help---
+		Write past the end of a file on a FAT file system and check that
+		the old data stays and that the gap reads as zero.  The old size
+		is on a cluster boundary, one byte below or above it, in the middle
+		of a cluster, or zero.
+
+		Other cases write with O_APPEND after a seek, after fcntl(F_SETFL),
+		with pwrite() and from two handles, and fill the volume to check the
+		count of the last, short write.
+
+		More cases check that a second handle reads zeros after ftruncate()
+		makes the file longer, that statfs() gives the number of clusters
+		that a file can get, that stat() and fstat() give the size of an
+		open file before a sync, and on FAT32 the free cluster count that
+		mkfatfs writes in the FSINFO sector.
+
+		The test makes its own RAM disks: 512 KiB for FAT12, about 2 MiB for
+		FAT16 and about 34 MiB for FAT32.  It skips a FAT type when the memory
+		for its RAM disk is not available.  The arguments select the FAT
+		types, for example "fatgap 12".
+
+if TESTING_FATGAP
+
+config TESTING_FATGAP_PROGNAME
+	string "Program name"
+	default "fatgap"
+	---help---
+		This is the name of the program that will be used when the NSH ELF
+		program is installed.
+
+config TESTING_FATGAP_PRIORITY
+	int "FAT file system test task priority"
+	default 100
+
+config TESTING_FATGAP_STACKSIZE
+	int "FAT file system test stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+endif

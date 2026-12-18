@@ -1,0 +1,45 @@
+############################################################################
+# boards/arm/stm32f3/nucleo-f302r8/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_NUCLEO_F302R8
+
+config NUCLEOF302R8_HIGHPRI
+	bool "High priority interrupt test"
+	default n
+
+config NUCLEOF302R8_RS485_WAVESHARE
+	bool "Map USART1 pins to match RS485 CAN Waveshare shield"
+	default n
+
+if SENSORS_QENCODER
+
+config NUCLEO_F302R8_QETIMER
+	int "Timer to use with QE encoder"
+	default 2
+
+endif # SENSORS_QENCODER
+
+endif

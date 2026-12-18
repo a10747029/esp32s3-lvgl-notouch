@@ -1,0 +1,130 @@
+############################################################################
+# drivers/devfreq/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config DEVFREQ
+	bool "devfreq"
+	default n
+	---help---
+		devfreq framework, dynamic voltage frequency scaling(DVFS)
+		for device
+
+if DEVFREQ
+
+config DEVFREQ_PROCFS
+	bool "devfreq_procfs"
+	default n
+	depends on FS_PROCFS
+	select FS_PROCFS_REGISTER
+	---help---
+		devfreq procfs support
+
+config DEVFREQ_PROCFS_QOS
+	bool "devfreq_procfs_qos"
+	default n
+	depends on DEVFREQ_PROCFS
+	---help---
+		devfreq procfs show qos requests and their callers
+
+config DEVFREQ_GOV_ONDEMAND
+	bool "devfreq_gov_ondemand"
+	default n
+	depends on !SCHED_CPULOAD_NONE
+	---help---
+		devfreq_ondemand governor
+
+if DEVFREQ_GOV_ONDEMAND
+
+config DEVFREQ_SAMPLE_RATE
+	int "the default sample rate (us) to get the cpuload"
+	default 1000000
+	---help---
+		Ondemand sample rate
+
+config DEVFREQ_LOAD_THRESHOLD
+	int "the default cpu load threshold up to max cpu freq"
+	default 80
+	---help---
+		Ondemand cpu load threshold
+
+endif
+
+config DEVFREQ_RPMSG
+	bool "devfreq rpmsg client"
+	default n
+	depends on RPMSG
+	---help---
+		Enable devfreq rpmsg client support. This allows a remote CPU
+		to add/update/remove QoS requests, get frequency, suspend and
+		resume devfreq devices on the server CPU via rpmsg.
+
+choice
+	prompt "devfreq rpmsg governor"
+	default DEVFREQ_RPMSG_GOV_NONE
+	depends on DEVFREQ_RPMSG
+
+config DEVFREQ_RPMSG_GOV_NONE
+	bool "none"
+	---help---
+		Do not auto-initialize devfreq rpmsg client in
+		drivers_initialize(). Board code must call
+		devfreq_rpmsg_register() manually.
+
+config DEVFREQ_RPMSG_GOV_PERFORMANCE
+	bool "performance"
+
+config DEVFREQ_RPMSG_GOV_POWERSAVE
+	bool "powersave"
+
+config DEVFREQ_RPMSG_GOV_ONDEMAND
+	bool "ondemand"
+	depends on DEVFREQ_GOV_ONDEMAND
+
+endchoice
+
+if DEVFREQ_RPMSG && !DEVFREQ_RPMSG_GOV_NONE
+
+config DEVFREQ_RPMSG_DEVICE_NAME
+	string "devfreq rpmsg device name"
+	default "cpu"
+	---help---
+		The local devfreq device name for the rpmsg proxy.
+
+config DEVFREQ_RPMSG_REMOTE_NAME
+	string "devfreq rpmsg remote cpu name"
+	---help---
+		The rpmsg remote CPU name that owns the devfreq device.
+
+endif
+
+config DEVFREQ_RPMSG_SERVER
+	bool "devfreq rpmsg server"
+	default n
+	depends on RPMSG
+	---help---
+		Enable devfreq rpmsg server support. Run this on the CPU that
+		owns the actual devfreq hardware to serve remote QoS requests.
+
+endif

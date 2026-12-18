@@ -1,0 +1,48 @@
+############################################################################
+# fs/unionfs/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config FS_UNIONFS
+	bool "Union File System"
+	default n
+	---help---
+		The Union file system is provides a mechanism to overlay two
+		different, mounted file systems so that they appear as one.  In
+		general this works like this:
+
+			1) Mount file system 1 at some location, say /mnt/file1
+			2) Mount file system 2 at some location, say /mnt/file2
+			3) Call mount() to combine and overly /mnt/file1 and
+			mnt/file2 as a new mount point, say /mnt/unionfs.
+
+		/mnt/file1 and /mnt/file2 will disappear and be replaced by the
+		single mountpoint /mnut/unionfs.  The previous contents under
+		/mnt/file1 and /mnt/file2 will appear merged under /mnt/unionfs.
+		Files at the same relative path in file system1 will take presence.
+		If another file of the same name and same relative location exists
+		in file system 2, it will not be visible because it will be occluded
+		by the file in file system1.
+
+		See include/nutts/unionfs.h for additional information.

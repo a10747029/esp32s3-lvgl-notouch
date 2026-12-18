@@ -1,0 +1,152 @@
+############################################################################
+# arch/mips/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_MIPS
+choice
+	prompt "MIPS chip selection"
+	default ARCH_CHIP_PIC32MX
+
+config ARCH_CHIP_PIC32MX
+	bool "PIC32MX"
+	select ARCH_MIPS32
+	select ARCH_HAVE_EIC
+	select ARCH_HAVE_IRQPRIO
+	select ARCH_VECNOTIRQ
+	select ARCH_HAVE_RAMFUNCS
+	select ARCH_HAVE_SERIAL_TERMIOS
+	---help---
+		Microchip PIC32MX (MIPS32)
+
+config ARCH_CHIP_PIC32MZ
+	bool "PIC32MZ"
+	select ARCH_MIPS32
+	select ARCH_HAVE_EIC
+	select ARCH_HAVE_IRQPRIO
+	select ARCH_VECNOTIRQ
+	select ARCH_HAVE_RAMFUNCS
+	select ARCH_HAVE_SERIAL_TERMIOS
+	---help---
+		Microchip PIC32MZ (MIPS32)
+
+config ARCH_CHIP_JZ4780
+	bool "JZ4780"
+	select ARCH_MIPS32
+	select ARCH_MIPS_XBURST1
+	select ARCH_DCACHE
+	select ARCH_ICACHE
+	select ARCH_HAVE_IRQPRIO
+	select ARCH_VECNOTIRQ
+	select ARCH_HAVE_RESET
+	select ARCH_HAVE_SERIAL_TERMIOS
+	select MIPS32_USE_WAIT_INSTRUCTION
+	select MIPS32_USE_SYSCALL_INSTRUCTION
+	---help---
+		Ingenic JZ4780 (MIPS32)
+
+config ARCH_CHIP_QEMU_MIPS
+	bool "QEMU MIPS (MIPS32)"
+	select ARCH_MIPS32
+	select ARCH_MIPS_24K
+	select MIPS32_CP0_TIMER
+	select MIPS32_USE_SYSCALL_INSTRUCTION
+	---help---
+		QEMU "-M malta" little-endian MIPS32 virtual board.  Uses the
+		standard MIPS32 CP0 interrupt model (no EIC) and a generic 16550
+		UART console.
+
+config ARCH_CHIP_MIPS_CUSTOM
+	bool "Custom MIPS chip"
+	select ARCH_CHIP_CUSTOM
+	---help---
+		Select this option if there is no directory for the chip under arch/mips/src/.
+
+endchoice
+
+config ARCH_MIPS32
+	bool
+	default n
+	select ARCH_HAVE_VFORK
+
+config ARCH_MIPS_M4K
+	bool
+	default n
+
+config ARCH_MIPS_MICROAPTIV
+	bool
+	default n
+	select ARCH_HAVE_MICROMIPS
+
+config ARCH_MIPS_M5150
+	bool
+	default n
+	select ARCH_HAVE_MICROMIPS
+
+config ARCH_MIPS_XBURST1
+	bool
+	default n
+
+config ARCH_MIPS_24K
+	bool
+	default n
+	---help---
+		MIPS 24K family core (MIPS32 Release 2).
+
+config ARCH_HAVE_EIC
+	bool
+	default n
+
+config ARCH_HAVE_MICROMIPS
+	bool
+	default n
+
+config MIPS_MICROMIPS
+	bool "Use microMIPS ISA"
+	default n
+	depends on ARCH_HAVE_MICROMIPS
+	---help---
+		The processor supports both the MIPS32 ISA and the microMIPS ISA.
+		If this option is selected, the microMIPS ISA will be used.
+		Otherwise, the MIPS32 ISA will be used.
+
+config ARCH_FAMILY
+	string
+	default "mips32"	if ARCH_MIPS32
+
+config ARCH_CHIP
+	string
+	default "pic32mx"	if ARCH_CHIP_PIC32MX
+	default "pic32mz"	if ARCH_CHIP_PIC32MZ
+	default "jz4780"	if ARCH_CHIP_JZ4780
+	default "qemu"		if ARCH_CHIP_QEMU_MIPS
+
+source "arch/mips/src/common/Kconfig"
+source "arch/mips/src/mips32/Kconfig"
+source "arch/mips/src/pic32mx/Kconfig"
+source "arch/mips/src/pic32mz/Kconfig"
+source "arch/mips/src/jz4780/Kconfig"
+source "arch/mips/src/qemu/Kconfig"
+
+endif

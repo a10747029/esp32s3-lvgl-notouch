@@ -1,0 +1,118 @@
+############################################################################
+# boards/arm/stm32h7/portenta-h7/src/Make.defs
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+
+CSRCS = stm32_boot.c stm32_bringup.c
+
+ifeq ($(CONFIG_ARCH_LEDS),y)
+CSRCS += stm32_autoleds.c
+endif
+
+ifeq ($(CONFIG_STM32_OTGHS_USBDEV),y)
+CSRCS += stm32_usb.c
+endif
+
+ifeq ($(CONFIG_BOARDCTL_RESET),y)
+CSRCS += stm32_reset.c
+endif
+
+ifeq ($(CONFIG_STM32_SPI),y)
+CSRCS += stm32_spi.c
+endif
+
+ifeq ($(CONFIG_STM32_FDCAN_CHARDRIVER),y)
+CSRCS += stm32_can.c
+endif
+
+ifeq ($(CONFIG_PORTENTAH7_MACHINE_CONTROL),y)
+ifeq ($(CONFIG_ADC),y)
+CSRCS += stm32_adc.c
+endif
+ifeq ($(CONFIG_PWM),y)
+CSRCS += stm32_pwm.c
+endif
+ifeq ($(CONFIG_SENSORS_QENCODER),y)
+CSRCS += stm32_qencoder.c
+endif
+ifeq ($(CONFIG_PORTENTAH7_PMC_TEMP_RTD),y)
+CSRCS += stm32_temp.c
+endif
+ifeq ($(CONFIG_DEV_GPIO),y)
+CSRCS += stm32_gpio.c
+endif
+ifeq ($(CONFIG_IOEXPANDER_TCA64XX),y)
+CSRCS += stm32_tca64xx.c
+endif
+ifeq ($(CONFIG_RTC_PCF8563),y)
+CSRCS += stm32_pcf8563.c
+endif
+endif
+
+ifeq ($(CONFIG_STM32_I2C1),y)
+ifeq ($(CONFIG_DEV_ATECC608),y)
+CSRCS += stm32_atecc608.c
+endif
+endif
+
+ifeq ($(CONFIG_STM32_I2C1),y)
+ifneq ($(CONFIG_MAX1726X)$(CONFIG_PF1550),)
+CSRCS += stm32_battery.c
+endif
+endif
+
+ifeq ($(CONFIG_STM32_QSPI),y)
+ifeq ($(CONFIG_MTD_MX25RXX),y)
+CSRCS += stm32_mx25.c
+endif
+endif
+
+ifeq ($(CONFIG_IEEE80211_BROADCOM_FULLMAC_SDIO),y)
+CSRCS += stm32_wlan.c
+
+# CYW4343W firmware and CLM blob provided by the user
+
+WLAN_FW  = $(patsubst "%",%,$(CONFIG_PORTENTAH7_WLAN_FIRMWARE))
+WLAN_CLM = $(patsubst "%",%,$(CONFIG_PORTENTAH7_WLAN_CLM))
+
+ifneq ($(wildcard $(WLAN_FW)),)
+ifneq ($(wildcard $(WLAN_CLM)),)
+stm32_wlan$(OBJEXT): $(WLAN_FW) $(WLAN_CLM)
+CFLAGS += -DPORTENTA_WLAN_FW_FILE=$(WLAN_FW) -DPORTENTA_WLAN_CLM_FILE=$(WLAN_CLM)
+endif
+endif
+endif
+
+ifeq ($(CONFIG_BLUETOOTH_BCM4343X),y)
+CSRCS += stm32_bluetooth.c
+
+# CYW4343W Bluetooth patch provided by the user
+
+BT_FW = $(patsubst "%",%,$(CONFIG_PORTENTAH7_BT_FIRMWARE))
+
+ifneq ($(wildcard $(BT_FW)),)
+stm32_bluetooth$(OBJEXT): $(BT_FW)
+CFLAGS += -DPORTENTA_BT_FW_FILE=$(BT_FW)
+endif
+endif
+
+DEPPATH += --dep-path board
+VPATH += :board
+CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board

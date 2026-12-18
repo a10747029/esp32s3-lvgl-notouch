@@ -1,0 +1,106 @@
+############################################################################
+# apps/system/uorb/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menuconfig UORB
+	tristate "uorb(micro object request broker)"
+	depends on SENSORS && USENSOR
+	default n
+
+if UORB
+
+config UORB_PRIORITY
+	int "task priority"
+	default 250
+
+config UORB_STACKSIZE
+	int "stack size"
+	default 4096 if LIBC_PRINT_EXTENSION
+	default DEFAULT_TASK_STACKSIZE
+
+config UORB_FORMAT
+	bool
+	select LIBC_PRINT_EXTENSION
+	default n
+
+config UORB_LISTENER
+	bool "uorb listener"
+	select UORB_FORMAT
+	default n
+
+config UORB_GENERATOR
+	bool "uorb generator"
+	select UORB_FORMAT
+	default n
+
+config UORB_TESTS
+	bool "uorb unit tests"
+	default n
+
+config UORB_LOOP_MAX_EVENTS
+	int "uorb loop max events"
+	depends on EVENT_FD
+	default 0
+
+if UORB_TESTS
+
+config UORB_STORAGE_DIR
+	string "uorb test result storage dir"
+	default "/data/"
+
+endif # UORB_TESTS
+
+config DEBUG_UORB
+	bool "uorb debug output"
+	select LIBC_PRINT_EXTENSION
+	select UORB_FORMAT
+	depends on LIBC_FLOATINGPOINT && SENSORS_USE_FLOAT
+	default n
+
+if DEBUG_UORB
+
+config UORB_ALERT
+	bool "uorb panic output"
+	default n
+	depends on DEBUG_ALERT
+
+config UORB_ERROR
+	bool "uorb error output"
+	default n
+	depends on DEBUG_ERROR
+
+config UORB_WARN
+	bool "uorb warn output"
+	default n
+	depends on DEBUG_WARN
+
+config UORB_INFO
+	bool "uorb info output"
+	default n
+	depends on DEBUG_INFO
+
+endif # DEBUG_UORB
+
+endif # UORB

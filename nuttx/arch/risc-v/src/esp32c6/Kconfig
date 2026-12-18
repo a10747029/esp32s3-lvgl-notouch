@@ -1,0 +1,63 @@
+############################################################################
+# arch/risc-v/src/esp32c6/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_CHIP_ESP32C6
+
+comment "ESP32-C6 Configuration Options"
+
+choice
+	prompt "ESP32-C6 Chip Selection"
+	default ARCH_CHIP_ESP32C6WROOM1
+	depends on ARCH_CHIP_ESP32C6
+
+config ARCH_CHIP_ESP32C6X
+	bool "ESP32-C6"
+	---help---
+		ESP32 chip with a single RISC-V IMC core, no embedded Flash memory
+
+config ARCH_CHIP_ESP32C6FX4
+	bool "ESP32-C6Fx4"
+	---help---
+		ESP32 chip with a single RISC-V IMC core, 4 MB of in-package Flash memory
+
+config ARCH_CHIP_ESP32C6MINI1
+	bool "ESP32-C6-MINI-1"
+	---help---
+		Generic module with an embedded ESP32-C6Fx4 chip
+
+config ARCH_CHIP_ESP32C6WROOM1
+	bool "ESP32-C6-WROOM-1"
+	---help---
+		Generic module with an embedded ESP32-C6 chip, 4/8 MB of Flash memory
+
+endchoice # ESP32-C6 Chip Selection
+
+comment "Selected ESP32-C6 chip without embedded Flash, an external Flash memory is required."
+	depends on ARCH_CHIP_ESP32C6X
+
+source "arch/risc-v/src/common/espressif/Kconfig"
+
+endif # ARCH_CHIP_ESP32C6

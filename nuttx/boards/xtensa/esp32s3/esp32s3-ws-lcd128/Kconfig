@@ -1,0 +1,59 @@
+############################################################################
+# boards/xtensa/esp32s3/esp32s3-ws-lcd128/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_ESP32S3_WS_LCD128
+
+choice
+	prompt "BOARD VARIANT"
+	default ARCH_BOARD_ESP32S3_WS_LCD128_NOTOUCH
+	---help---
+		There are two variants of the board with [1] and without [2] touch screen.
+		These boards also have slightly different signals and capabilities.
+		Non-touch variant has two connectors with many more GPIO available.
+
+		[1] https://www.waveshare.com/esp32-s3-touch-lcd-1.28.htm
+		[2] https://www.waveshare.com/esp32-s3-lcd-1.28.htm
+
+		NOTE: Touch screen driver is not yet implemented!
+
+config ARCH_BOARD_ESP32S3_WS_LCD128_NOTOUCH
+	bool "NO-TOUCH ESP32-S3-LCD-1.28"
+	select LCD
+	---help---
+		Mark this choice if your board has no touch screen module installed.
+		www.waveshare.com/esp32-s3-lcd-1.28.htm
+
+config ARCH_BOARD_ESP32S3_WS_LCD128_TOUCH
+	bool "TOUCH ESP32-S3-Touch-LCD-1.28"
+	---help---
+		Mark this choice if your board has touch screen module installed.
+		www.waveshare.com/esp32-s3-touch-lcd-1.28.htm
+
+		NOTE: Touch screen driver is not yet implemented!
+
+endchoice
+
+endif # ARCH_BOARD_ESP32S3_WS_LCD128

@@ -1,0 +1,50 @@
+############################################################################
+# libs/libc/dlfcn/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+# menu "Shared Library Support"
+
+config LIBC_DLFCN
+	bool "Shared library support"
+	default n
+	select MODULES
+	select LIBC_ELF if !BUILD_FLAT
+	select MODULE if BUILD_FLAT
+	---help---
+		Enabled support for user-space shared libraries.
+
+if LIBC_DLFCN
+
+config LDPATH_INITIAL
+	string "Initial LD_LIBRARY_PATH Value"
+	default ""
+	depends on LIBC_ENVPATH
+	---help---
+		The initial value of the LD_LIBRARY_PATH variable.  This is the
+		colon-separated list of absolute paths.  E.g., "/lib:/usr/lib:/system/lib"
+
+endif
+
+# endmenu # Shared Library Support

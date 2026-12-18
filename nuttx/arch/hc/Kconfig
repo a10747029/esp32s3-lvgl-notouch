@@ -1,0 +1,58 @@
+############################################################################
+# arch/hc/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_HC
+
+choice
+	prompt "HC chip selection"
+	default ARCH_CHIP_MCS92S12NEC64
+
+config ARCH_CHIP_MCS92S12NEC64
+	bool "MCS92S12NEC64"
+	select ARCH_HSC12
+	select MM_SMALL
+	---help---
+		Motorola/Freescale MCS92S12NEC64 (M9S12)
+
+config ARCH_CHIP_HC_CUSTOM
+	bool "Custom HC chip"
+	select ARCH_CHIP_CUSTOM
+	---help---
+		Select this option if there is no directory for the chip under arch/hc/src/.
+
+endchoice
+
+config ARCH_HSC12
+	bool
+	default n
+
+config ARCH_CHIP
+	string
+	default "m9s12"		if ARCH_CHIP_MCS92S12NEC64
+
+source "arch/hc/src/m9s12/Kconfig"
+
+endif # ARCH_HC

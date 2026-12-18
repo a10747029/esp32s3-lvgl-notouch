@@ -1,0 +1,70 @@
+############################################################################
+# arch/z80/src/z80/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_CHIP_Z80
+
+choice
+	prompt "Toolchain Selection"
+	default Z80_TOOLCHAIN_SDCC
+
+config Z80_TOOLCHAIN_SDCC
+	bool "Win32, SDCC for Linux, macOS, or Cygwin"
+
+endchoice
+
+config LINKER_HOME_AREA
+	hex "Start of _HOME area"
+	default 0x0000
+	---help---
+		Start of the linker HOME area.  Default: 0x0000
+
+config LINKER_CODE_AREA
+	hex "Start of _CODE area"
+	default 0x0200
+	---help---
+		Start of the linker _CODE area.  Default: 0x0200
+
+config LINKER_DATA_AREA
+	hex "Start of _DATA area"
+	default 0x8000
+	---help---
+		Start of the linker _DATA area.  Default: 0x8000
+
+config LINKER_ROM_AT_0000
+	bool "ROM at 0x0000"
+	default n
+	---help---
+		Some architectures may have ROM located at address zero.  In this
+		case, a special version of the "head" file must be used.
+
+config ARCH_HAVEHEAD
+	bool "Board-specific Head File"
+	default n
+	---help---
+		Use a board-specific version of the "head" file in the
+		boards/z80/z80/<board-name>/src directory
+
+endif

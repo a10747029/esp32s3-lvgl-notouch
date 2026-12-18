@@ -1,0 +1,45 @@
+############################################################################
+# boards/arm/ra4/arduino-r4-minima/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_ARDUINO_R4_MINIMA
+
+config ARDUINO_R4_MINIMA_PWM_CHANNEL
+	int "PWM channel number"
+	default 0 if RA_GPT0_PWM
+	default 1 if RA_GPT1_PWM
+	default 2 if RA_GPT2_PWM
+	default 3 if RA_GPT3_PWM
+	default 4 if RA_GPT4_PWM
+	default 5 if RA_GPT5_PWM
+	default 6 if RA_GPT6_PWM
+	default 7 if RA_GPT7_PWM
+	range 0 7
+	depends on PWM && RA_PWM
+	---help---
+		Selects the PWM channel number that will be used to perform the PWM
+		test.  See apps/examples/pwm.
+
+endif

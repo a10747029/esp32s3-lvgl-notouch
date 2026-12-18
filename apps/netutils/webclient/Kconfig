@@ -1,0 +1,63 @@
+############################################################################
+# apps/netutils/webclient/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config NETUTILS_WEBCLIENT
+	bool "uIP web client"
+	default n
+	depends on NET_TCP
+	select LIBC_NETDB
+	select NET_SOCKOPTS
+	select NETUTILS_NETLIB_GENERICURLPARSER
+	---help---
+		Enable support for the uIP web client.
+
+if NETUTILS_WEBCLIENT
+
+config NSH_WGET_USERAGENT
+	string "wget User Agent"
+	default "NuttX/6.xx.x (; http://www.nuttx.org/)"
+
+config WEBCLIENT_TIMEOUT
+	int "Request and receive timeouts"
+	default 10
+
+config WEBCLIENT_MAXHTTPLINE
+	int "Max http line size"
+	default 200
+
+config WEBCLIENT_MAXMIMESIZE
+	int "Max mime size"
+	default 32
+
+config WEBCLIENT_MAXHOSTNAME
+	int "Max host name size"
+	default 40
+
+config WEBCLIENT_MAXFILENAME
+	int "Max file name size"
+	default 100
+
+endif

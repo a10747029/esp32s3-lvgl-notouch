@@ -1,0 +1,60 @@
+############################################################################
+# apps/testing/libc/scanftest/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config TESTING_SCANFTEST
+	tristate "sscanf() test"
+	depends on LIBC_SCANSET
+	default n
+	---help---
+		Enable sscanf() test
+
+		For all tests to be successful, you need to enable
+		CONFIG_LIBC_FLOATINGPOINT and CONFIG_LIBC_SCANSET in addition.
+
+if TESTING_SCANFTEST
+
+config TESTING_SCANFTEST_PROGNAME
+	string "Program name"
+	default "scanftest"
+	---help---
+		This is the name of the program that will be used when the NSH ELF
+		program is installed.
+
+config TESTING_SCANFTEST_PRIORITY
+	int "Scanftest task priority"
+	default 100
+
+config TESTING_SCANFTEST_STACKSIZE
+	int "Scanftest stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config TESTING_SCANFTEST_FNAME
+	string "Scanftest file name"
+	default "/mnt/fs/test.txt"
+	---help---
+		Path to the file for test writes/reads.
+
+endif

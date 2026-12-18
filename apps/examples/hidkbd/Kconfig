@@ -1,0 +1,69 @@
+############################################################################
+# apps/examples/hidkbd/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config EXAMPLES_HIDKBD
+	tristate "USB HID keyboard example"
+	default n
+	depends on USBHOST_HIDKBD
+	---help---
+		Enable the USB HID keyboard example
+
+if EXAMPLES_HIDKBD
+
+config EXAMPLES_HIDKBD_PROGNAME
+	string "Program name"
+	default "hidkbd"
+	---help---
+		This is the name of the program that will be used when the Nettest
+		program is installed.
+
+config EXAMPLES_HIDKBD_STACKSIZE
+	int "Task stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config EXAMPLES_HIDKBD_DEFPRIO
+	int "Task priority"
+	default 100
+
+config EXAMPLES_HIDKBD_DEVNAME
+	string "Keyboard Device Name"
+	default "/dev/kbda"
+	---help---
+		Name of keyboard device to be used. Default: "/dev/kbda"
+
+config EXAMPLES_HIDKBD_ENCODED
+	bool "Encode Special Keys"
+	default y
+	depends on INPUT_KEYBOARD_BYTESTREAM
+	---help---
+		Decode special key press events in the user buffer.  In this case,
+		the example coded will use the interfaces defined in
+		include/nuttx/input/kbd_codec.h to decode the returned keyboard
+		data.  These special keys include such things as up/down arrows,
+		home and end keys, etc.  If this not defined, only 7-bit print-able
+		and control ASCII characters will be provided to the user.
+
+endif

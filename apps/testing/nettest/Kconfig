@@ -1,0 +1,189 @@
+############################################################################
+# apps/testing/nettest/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config TESTING_NET_TEST
+	tristate "vela cmocka net test"
+	default n
+	depends on TESTING_CMOCKA
+	depends on NET
+	---help---
+		Enable the cmocka net test
+
+if TESTING_NET_TEST
+
+config TESTING_NET_TEST_PRIORITY
+	int "Task priority"
+	default 100
+
+config TESTING_NET_TEST_STACKSIZE
+	int "Stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config TESTING_NET_TCP
+	bool "Enable cmocka net tcp test"
+	depends on NET_TCP && NET_TCPBACKLOG && NET_SOCKOPTS
+	depends on NET_IPv4 || NET_IPv6
+	default y
+
+if TESTING_NET_TCP
+
+config TESTING_NET_TCP_PORT
+	int "TCP port of test server"
+	default 5471
+
+endif
+
+config TESTING_NET_UDP
+	bool "Enable cmocka net udp test"
+	depends on NET_UDP && !NET_UDP_NO_STACK
+	depends on NET_IPv4 && NET_IPv6 && NET_LOOPBACK && NET_SOCKOPTS
+	default y
+	---help---
+		Test UDP sockets of AF_INET and AF_INET6 on one port over the
+		loopback device: IPV6_V6ONLY (also on TCP sockets), the delivery
+		of IPv4 and IPv6 datagrams, EADDRINUSE from bind(), the
+		EPOLLOUT | EPOLLET events of a socket, and getsockname() and
+		getpeername() into a short buffer (cmocka_net_udp).
+
+config TESTING_NET_LOCAL
+	bool "Enable cmocka net local test"
+	depends on NET_LOCAL && NET_LOCAL_SCM
+	default y
+
+config TESTING_NET_LOCAL_PEERCRED
+	bool "Enable cmocka net local SO_PEERCRED test"
+	depends on TESTING_NET_LOCAL
+	depends on NET_LOCAL_STREAM && NET_LOCAL_DGRAM && NET_SOCKOPTS
+	default y
+	---help---
+		Add the SO_PEERCRED cases to cmocka_net_local: socketpair() ends,
+		an unconnected and a listening socket, and with fork() the two
+		sides of a stream connection.
+
+config TESTING_NET_LOCAL_DGRAM
+	bool "Enable cmocka net local datagram test"
+	depends on NET_LOCAL && NET_LOCAL_DGRAM
+	depends on !DISABLE_PTHREAD && !DISABLE_POSIX_TIMERS
+	default y
+	---help---
+		Test connect(), send(), getpeername(), poll(), select() and epoll
+		of Unix domain datagram sockets, and that POLLHUP of pipes and
+		stream sockets stays (cmocka_net_local_dgram).  The first optional
+		argument of the program is a writable directory for the socket
+		names (default P_tmpdir).  The second is a cmocka filter, to run
+		some of the cases.
+
+config TESTING_NET_LOCAL_DGRAM_STACKSIZE
+	int "Stack size of the cmocka net local datagram test"
+	default 16384
+	depends on TESTING_NET_LOCAL_DGRAM
+	---help---
+		In a flat build, the socket calls and the signal handlers of
+		cmocka_net_local_dgram use this stack.  The test uses more than
+		8 KiB on qemu-armv8a:nsh.
+
+config TESTING_NET_OTHERS
+	bool "Enable cmocka net other test"
+	depends on BUILD_FLAT
+	default y
+	---help---
+		The test calls functions of the network stack directly
+		(chksum_iob()), so it needs a flat build.
+
+config TESTING_NET_MCAST
+	bool "Enable cmocka net multicast test"
+	depends on NET_UDP && !NET_UDP_NO_STACK
+	depends on NET_SOCKOPTS && NET_LOOPBACK
+	depends on NET_IGMP || NET_MLD
+	default y
+
+config TESTING_NET_RADIO
+	bool "Enable cmocka net radio socket test"
+	depends on NET_BLUETOOTH || NET_IEEE802154
+	default y
+	---help---
+		Test that recvfrom() on a Bluetooth or IEEE 802.15.4 socket with
+		no radio device fails with ENODEV and leaves the socket usable
+		(cmocka_net_radio).
+
+config TESTING_NET_TIMESTAMP
+	bool "Enable cmocka net timestamp test"
+	depends on NET_TIMESTAMP && NET_PKT
+	default n
+
+config TESTING_NET_CAN
+	bool "Enable cmocka net CAN socket test"
+	depends on NET_CAN && NET_LOOPBACK && NETDEV_IFINDEX
+	default y
+	---help---
+		Test that a CAN_RAW socket binds only to a CAN device or to
+		index 0 (all CAN devices), and that an unbound socket cannot send
+		(cmocka_net_can).
+
+config TESTING_NET_PKT
+	bool "Enable cmocka net packet socket test"
+	depends on NET_PKT && NET_LOOPBACK && NET_IPv4
+	default y
+	---help---
+		Test packet sockets bound to the loopback device: a frame sent on
+		lo comes back, the reassembly timeout of an IPv4 fragment sent on
+		lo does not stop the kernel, and the EPOLLOUT | EPOLLET events of
+		a socket (cmocka_net_pkt).
+
+config TESTING_NET_TUN
+	bool "Enable cmocka net TUN test"
+	depends on NET_TUN && NET_TCP && NET_IPv4 && NET_TCPBACKLOG
+	depends on NET_UDP && NET_SOCKOPTS && !DISABLE_PTHREAD
+	default y
+	---help---
+		Test TCP against a peer that the program plays on a TUN device
+		(cmocka_net_tun).  The link loses segments, and the peer
+		acknowledges a part of the data at each timeout, so the
+		connection makes progress at each timeout.  The server must send
+		the whole stream with each byte at its own sequence number, and
+		must not reset the connection.  The two cases take about one
+		minute.
+		Two more cases check that a signal ends a read() and a write()
+		that wait on the TUN device (EINTR).
+		Two cases check the end of a connection when an old segment of
+		the peer acknowledges the FIN (LAST_ACK and CLOSING).
+
+config TESTING_NET_IGMPRAW
+	bool "Enable cmocka net raw IGMP socket test"
+	depends on NET_IGMP_SOCKET && NET_TUN && NET_UDP && NET_SOCKOPTS
+	depends on !DISABLE_PTHREAD
+	default y
+	---help---
+		Test raw IPPROTO_IGMP sockets (cmocka_net_igmpraw).  Each case
+		creates a TUN device that joins a group, injects IGMP and other
+		packets on it as if they were received there, and checks what
+		the raw sockets return: the whole packet with its IP header, the
+		source address, which packets are delivered, a copy for each
+		socket, truncation, receivers that block, the unsupported
+		operations, and open() and close() while packets arrive.  No
+		host network setup is needed.
+
+endif

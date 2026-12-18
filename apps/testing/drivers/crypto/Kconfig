@@ -1,0 +1,200 @@
+############################################################################
+# apps/testing/drivers/crypto/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config TESTING_CRYPTO
+	tristate "crypto test"
+	default n
+	---help---
+		Enable crypto test
+
+if TESTING_CRYPTO
+
+config TESTING_CRYPTO_3DES_CBC
+	bool "3des-cbc crypto test"
+	default y
+
+config TESTING_CRYPTO_AES_CBC
+	bool "aes-cbc crypto test"
+	default y
+
+config TESTING_CRYPTO_AES_CTR
+	bool "aes-ctr crypto test"
+	default y
+
+config TESTING_CRYPTO_AES_XTS
+	bool "aes-xts crypto test"
+	default y
+
+config TESTING_CRYPTO_AES_GCM
+	bool "aes-gcm crypto test"
+	default n
+
+config TESTING_CRYPTO_CHACHA20
+	bool "chacha20 crypto test"
+	default y
+
+config TESTING_CRYPTO_CHACHA20_POLY1305
+	bool "chacha20-poly1305 crypto test"
+	default y
+
+config TESTING_CRYPTO_HMAC
+	bool "hmac crypto test"
+	default y
+
+config TESTING_CRYPTO_HASH
+	bool "hash crypto test"
+	default n
+
+if TESTING_CRYPTO_HASH
+
+config TESTING_CRYPTO_HASH_HUGE_BLOCK
+	bool "hash huge block crypto test"
+	default y
+
+config TESTING_CRYPTO_HASH_UNALIGNED_BUFFER_SIZE
+	bool "hash unaligned buffer size test"
+	default y
+
+config TESTING_CRYPTO_HASH_DISABLE_MD5
+	bool "disable md5 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_SHA1
+	bool "disable sha1 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_SHA224
+	bool "disable sha224 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_SHA256
+	bool "disable sha256 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_SHA512
+	bool "disable sha512 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_SHA384
+	bool "disable sha384 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_RIPEMD160
+	bool "disable ripemd160 tests"
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_UNALIGNED_MD5
+	bool "disable unaligned md5 tests"
+	depends on !TESTING_CRYPTO_HASH_DISABLE_MD5
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_UNALIGNED_SHA1
+	bool "disable unaligned sha1 tests"
+	depends on !TESTING_CRYPTO_HASH_DISABLE_SHA1
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_UNALIGNED_SHA224
+	bool "disable unaligned sha224 tests"
+	depends on !TESTING_CRYPTO_HASH_DISABLE_SHA224
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_UNALIGNED_SHA256
+	bool "disable unaligned sha256 tests"
+	depends on !TESTING_CRYPTO_HASH_DISABLE_SHA256
+	default n
+
+config TESTING_CRYPTO_HASH_DISABLE_UNALIGNED_SHA512
+	bool "disable unaligned sha512 tests"
+	depends on !TESTING_CRYPTO_HASH_DISABLE_SHA512
+	default n
+
+endif # TESTING_CRYPTO_HASH
+
+config TESTING_CRYPTO_CRC8
+	bool "crc8 crypto test"
+	default n
+
+config TESTING_CRYPTO_CRC16
+	bool "crc16 crypto test"
+	default n
+
+config TESTING_CRYPTO_CRC32
+	bool "crc32 crypto test"
+	default n
+
+config TESTING_CRYPTO_AES_CMAC
+	bool "aes-cmac crypto test"
+	default n
+
+config TESTING_CRYPTO_ECDSA
+	bool "ecdsa crypto test"
+	default n
+
+config TESTING_CRYPTO_ECDH
+	bool "ecdh crypto test"
+	default n
+
+config TESTING_CRYPTO_RSA
+	bool "rsa crypto test"
+	default n
+
+config TESTING_CRYPTO_PBKDF2
+	bool "pbkdf2 crypto test"
+	default n
+
+config TESTING_CRYPTO_PRIORITY
+	int "crypto test task priority"
+	default 100
+
+config TESTING_CRYPTO_STACKSIZE
+	int "crypto test stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config TESTING_CRYPTO_POLY1305
+	bool "poly1305 crypto test"
+	default n
+
+config TESTING_CRYPTO_CAST_CBC
+	bool "cast-cbc crypto test"
+	default n
+
+config TESTING_CRYPTO_BLF_CBC
+	bool "blowfish-cbc crypto test"
+	default n
+
+config TESTING_CRYPTO_CLONE
+	bool "session clone crypto test"
+	default n
+
+config TESTING_CRYPTO_ASYNC
+	bool "async crypto test"
+	default n
+
+config TESTING_CRYPTO_KEY_MANAGEMENT
+	bool "key management crypto test"
+	default n
+
+endif # TESTING_CRYPTO

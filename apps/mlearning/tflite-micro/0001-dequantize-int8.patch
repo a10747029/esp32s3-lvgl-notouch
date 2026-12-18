@@ -1,0 +1,60 @@
+From 0cd2a39a346d84da3002fa7ba4085cfc3c61c8ee Mon Sep 17 00:00:00 2001
+From: jihandong <jihandong@xiaomi.com>
+Date: Mon, 22 Apr 2024 18:14:44 +0800
+Subject: [PATCH 2/2] dequantize int8
+
+VELAPLATFO-30990
+
+Change-Id: I0e741a72464c7e497425175d2fcd63f14ed6897b
+Signed-off-by: jihandong <jihandong@xiaomi.com>
+---
+diff --git a/tensorflow/lite/micro/kernels/dequantize.cc b/tensorflow/lite/micro/kernels/dequantize.cc
+index cd3678a..08a01a5 100644
+--- a/tensorflow/lite/micro/kernels/dequantize.cc
++++ b/tensorflow/lite/micro/kernels/dequantize.cc
+@@ -79,5 +79,26 @@ TFLMRegistration Register_DEQUANTIZE() {
+                                    DequantizeEval);
+ }
+ 
++TfLiteStatus DequantizeEvalInt8(TfLiteContext* context, TfLiteNode* node) {
++  TFLITE_DCHECK(node->user_data != nullptr);
++  DequantizeOpData* data = static_cast<DequantizeOpData*>(node->user_data);
++
++  const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
++  TfLiteEvalTensor* output = tflite::micro::GetEvalOutput(context, node, 0);
++
++  TFLITE_DCHECK(input->type == kTfLiteInt8 && output->type == kTfLiteFloat32);
++  reference_ops::Dequantize(data->quantization_params,
++                            tflite::micro::GetTensorShape(input),
++                            tflite::micro::GetTensorData<int8_t>(input),
++                            tflite::micro::GetTensorShape(output),
++                            tflite::micro::GetTensorData<float>(output));
++  return kTfLiteOk;
++}
++
++TFLMRegistration Register_DEQUANTIZE_INT8() {
++  return tflite::micro::RegisterOp(DequantizeInit, DequantizePrepare,
++                                   DequantizeEvalInt8);
++}
++
+ }  // namespace micro
+ }  // namespace tflite
+diff --git a/tensorflow/lite/micro/kernels/dequantize.h b/tensorflow/lite/micro/kernels/dequantize.h
+index a69af8c..f0caedd 100644
+--- a/tensorflow/lite/micro/kernels/dequantize.h
++++ b/tensorflow/lite/micro/kernels/dequantize.h
+@@ -33,9 +33,14 @@ struct DequantizeOpData {
+ 
+ TfLiteStatus DequantizePrepare(TfLiteContext* context, TfLiteNode* node);
+ 
++TFLMRegistration Register_DEQUANTIZE();
++TFLMRegistration Register_DEQUANTIZE_INT8();
++
+ }  // namespace micro
+ 
+ using micro::DequantizeOpData;
++using micro::Register_DEQUANTIZE;
++using micro::Register_DEQUANTIZE_INT8;
+ }  // namespace tflite
+ 
+ #endif  // TENSORFLOW_LITE_MICRO_KERNELS_DEQUANTIZE_H_

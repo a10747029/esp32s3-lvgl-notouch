@@ -1,0 +1,63 @@
+############################################################################
+# drivers/math/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menu "MATH Acceleration Support"
+
+config MATH_CORDIC
+	bool "MATH CORDIC support"
+	default n
+	---help---
+		This selection enables building of the "upper-half" CORDIC driver.
+		See include/nuttx/math/cordic.h for further CORDIC driver information.
+
+if MATH_CORDIC
+
+choice
+	prompt "MATH CORDIC numeric type"
+	default MATH_CORDIC_USE_Q31
+
+config MATH_CORDIC_USE_Q31
+	bool "CORDIC uses Q1.31"
+
+endchoice # MATH CORDIC numeric type
+
+endif # MATH_CORDIC
+
+config MATH_FFT
+	bool "MATH FFT support"
+	default n
+	---help---
+		This selection enables building of the "upper-half" FFT driver.
+		See include/nuttx/math/fft.h for further FFT driver information.
+
+config MATH_MPI
+	bool "MATH MPI support"
+	default n
+	---help---
+		This selection enables building of the "upper-half" MPI driver.
+		See include/nuttx/math/mpi.h for further MPI driver information.
+
+endmenu # MATH Acceleration Information

@@ -1,0 +1,67 @@
+############################################################################
+# arch/risc-v/src/k230/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if RPTUN
+
+config K230_RPTUN_MASTER
+	bool "RPTUN master node"
+	default y if RPTUN_LOADER
+	default n
+
+config K230_RPTUN_SHM_ADDR
+	hex "RPTUN share memory address"
+	default 0x80200000
+	---help---
+		RPTUN shared memory start address.
+
+config K230_RPTUN_SHM_SIZE
+	int "RPTUN share memory size"
+	default 32768
+	---help---
+		RPTUN shared memory size in bytes.
+
+config K230_RPTUN_IPI_DEV
+	int "IPI device num for RPTUN purpose"
+	default 0
+	---help---
+		Choose the IPI device for RPTUN purpose, should be within 0..3
+
+endif # RPTUN
+
+config K230_IPI
+	bool "Enable K230 IPI driver"
+	default y if RPTUN
+	default n
+
+if K230_IPI
+
+config K230_IPI_RESET_UPON_INIT
+	bool "Reset K230 mailbox device upon initialization"
+	default n
+	---help---
+		Reset whole K230 mailbox device upon k230_ipi_init.
+
+endif # K230_IPI

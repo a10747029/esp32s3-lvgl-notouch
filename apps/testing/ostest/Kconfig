@@ -1,0 +1,215 @@
+############################################################################
+# apps/testing/ostest/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config TESTING_OSTEST
+	tristate "OS test example"
+	default n
+	---help---
+		Enable the OS test example
+
+if TESTING_OSTEST
+
+config TESTING_OSTEST_LOOPS
+	int "OS test loop"
+	default 1
+	---help---
+		Used to control the number of executions of the test.  If undefined, the test
+		executes one time.  If defined to be zero, the test runs forever.
+
+config TESTING_OSTEST_STACKSIZE
+	int "OS test stack size"
+	default 8192
+	---help---
+		Size of the stack used to create the ostest task.  Default is 8192.
+
+config TESTING_OSTEST_NBARRIER_THREADS
+	int "Number of barrier threads"
+	default 8
+	---help---
+		Specifies the number of threads to create in the barrier test.  The default
+		is 8 but a smaller number may be needed on systems without sufficient memory
+		to start so many threads.
+
+config TESTING_OSTEST_AIO
+	bool "Asynchronous I/O Tests"
+	default n
+	depends on FS_AIO
+	---help---
+		Enables test of asynchronous I/O.  You must have a mounted, writable
+		directory in place to use this test.
+
+if TESTING_OSTEST_AIO
+
+config TESTING_OSTEST_AIOPATH
+	string "Scratch file path"
+	default "/tmp"
+	---help---
+		This is the location of a directory in a mounted file system that
+		the AIO test can write into.
+
+endif
+
+config TESTING_OSTEST_WQUEUE
+	bool "Work queue tests"
+	default y
+	depends on (BUILD_FLAT && !DISABLE_PTHREAD && SCHED_WORKQUEUE) || LIBC_USRWORK
+	---help---
+		Enables the work queue tests.  In non-flat builds, the tests run in
+		user space and require the libc user work queue implementation.  If
+		pthread support is disabled, only the predefined USRWORK queue is
+		tested because dynamically allocated queues require pthread support.
+
+config TESTING_OSTEST_RR_RANGE
+	int "Round-robin test - end of search range"
+	default 30000
+	range 1 32767
+	---help---
+		During round-robin scheduling test two threads are created. Each of the threads
+		searches for prime numbers below this value, one number at a time, and starts
+		again at 1 at the end of the range.
+
+		Each thread checks after each number whether the other thread ran.  The time
+		for one number must be much shorter than CONFIG_RR_INTERVAL.  Allowed values
+		[1; 32767], default 30000
+
+config TESTING_OSTEST_RR_RUNS
+	int "Round-robin test - number of time slices"
+	default 10
+	range 1 32767
+	---help---
+		During round-robin scheduling test two threads are created. The test ends
+		when each thread had this number of time slices, so it takes about
+		2 * TESTING_OSTEST_RR_RUNS * RR_INTERVAL milliseconds.  The test passes
+		when the two threads had the same number of time slices, plus or minus
+		one.  Allowed values [1; 32767], default 10
+
+if ARCH_FPU && SCHED_WAITPID
+
+config TESTING_OSTEST_FPUTESTDISABLE
+	bool "Disable FPU test"
+	default n
+
+if !TESTING_OSTEST_FPUTESTDISABLE
+
+config TESTING_OSTEST_FPULOOPS
+	int "Number of FPU test loops"
+	default 16
+
+config TESTING_OSTEST_FPUMSDELAY
+	int "FPU test delay (MSec)"
+	default 750
+
+config TESTING_OSTEST_FPUPRIORITY
+	int "FPU test thread priority"
+	default 100
+
+config TESTING_OSTEST_FPUSTACKSIZE
+	int "FPU test thread stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+endif # !TESTING_OSTEST_FPUTESTDISABLE
+endif # ARCH_FPU && SCHED_WAITPID
+
+config TESTING_OSTEST_WAITRESULT
+	bool "Wait and return test result"
+	default y
+	depends on SCHED_WAITPID
+
+config TESTING_OSTEST_POWEROFF
+	bool "Terminate on test completion"
+	default n
+	depends on BOARDCTL_POWEROFF && TESTING_OSTEST_WAITRESULT
+
+config TESTING_OSTEST_SPINLOCK_THREADS
+	int "Number of spinlock test threads"
+	default 2
+	range 1 32
+
+config TESTING_OSTEST_SPINLOCK_PRIORITY
+	int "Priority of spinlock test threads"
+	default 255
+	range 1 255
+	---help---
+		Priority for spinlock test threads. Default is 255
+		(SCHED_PRIORITY_MAX). On systems with watchdog monitoring
+		(e.g., BMP with WdgM), using 255 may starve the watchdog
+		feeding task and trigger a system reset. Set this below
+		the watchdog task priority if needed.
+
+config TESTING_OSTEST_MULTIUSER
+	bool "Multi-user identity and permission tests"
+	default n
+	depends on SCHED_USER_IDENTITY
+	depends on LIBC_PASSWD_FILE
+	---help---
+		Enable regression tests for UID/GID identity switching and file
+		permission enforcement.  Individual sub-tests run only when the
+		corresponding kernel options are enabled (for example pseudoFS
+		permission checks require FS_PERMISSION and PSEUDOFS_FILE).
+
+		The passwd lookup sub-test creates a temporary passwd file at
+		CONFIG_LIBC_PASSWD_FILEPATH (default /tmp/ostest_passwd when this
+		option is enabled).
+
+config TESTING_OSTEST_POLL_CLOSE
+	bool "close during poll test"
+	default !DEFAULT_SMALL
+	depends on PIPES && !DISABLE_PTHREAD
+	---help---
+		Test that close() of a descriptor while another thread is in poll()
+		on it leaves nothing behind.
+
+config TESTING_OSTEST_PTHREAD_SIGQUEUE
+	bool "pthread_sigqueue test"
+	default !DEFAULT_SMALL
+	depends on ENABLE_ALL_SIGNALS && !DISABLE_PTHREAD
+	---help---
+		Enable automated unit test for pthread_sigqueue() in ostest to
+		verify signal and payload delivery to a target pthread.
+
+config TESTING_OSTEST_SA_NODEFER
+	bool "SA_NODEFER signal mask test"
+	default !DEFAULT_SMALL
+	depends on ENABLE_ALL_SIGNALS
+	---help---
+		Test the signal mask in a signal handler, with and without
+		SA_NODEFER.
+
+config TESTING_LOOP_SCALE
+	int "Loop scale of spinlock test (N x 10,000)"
+	default 5 if MM_KASAN
+	default 100
+	---help---
+		Number of iterations per spinlock test thread, expressed as
+		scale * 10000 (see LOOP_TIMES in spinlock.c). When KASAN is
+		enabled the per-lock kasan_check_report overhead serializes
+		through the global kasan spinlock, slowing each op by orders
+		of magnitude on single-core QEMU/emulator builds. Use a much
+		smaller default under MM_KASAN so the test completes within
+		test-runner timeouts. Non-KASAN builds keep the original 100
+		scale for meaningful throughput measurement.
+
+endif # TESTING_OSTEST

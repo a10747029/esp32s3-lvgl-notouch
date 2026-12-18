@@ -1,0 +1,74 @@
+/****************************************************************************
+ * apps/testing/nettest/tun/test_tun.c
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.  The
+ * ASF licenses this file to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance with the
+ * License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+ * License for the specific language governing permissions and limitations
+ * under the License.
+ *
+ ****************************************************************************/
+
+/****************************************************************************
+ * Included Files
+ ****************************************************************************/
+
+#include <nuttx/config.h>
+
+#include <setjmp.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <cmocka.h>
+
+#include "test_tun.h"
+
+/****************************************************************************
+ * Public Functions
+ ****************************************************************************/
+
+int main(int argc, FAR char *argv[])
+{
+  const struct CMUnitTest tun_tests[] =
+    {
+      cmocka_unit_test_setup_teardown(test_tun_tcp_connect_again,
+                                      test_tun_tcp_client_setup,
+                                      test_tun_tcp_teardown),
+#ifndef CONFIG_DISABLE_ALL_SIGNALS
+      cmocka_unit_test_setup_teardown(test_tun_tcp_connect_intr,
+                                      test_tun_tcp_client_setup,
+                                      test_tun_tcp_teardown),
+#endif
+      cmocka_unit_test_setup_teardown(test_tun_tcp_close_lastack,
+                                      test_tun_tcp_client_setup,
+                                      test_tun_tcp_teardown),
+      cmocka_unit_test_setup_teardown(test_tun_tcp_close_closing,
+                                      test_tun_tcp_client_setup,
+                                      test_tun_tcp_teardown),
+      cmocka_unit_test_setup_teardown(test_tun_tcp_lossy,
+                                      test_tun_tcp_setup,
+                                      test_tun_tcp_teardown),
+      cmocka_unit_test_setup_teardown(test_tun_tcp_partack,
+                                      test_tun_tcp_setup,
+                                      test_tun_tcp_teardown),
+      cmocka_unit_test_setup_teardown(test_tun_signal_read,
+                                      test_tun_signal_setup,
+                                      test_tun_signal_teardown),
+      cmocka_unit_test_setup_teardown(test_tun_signal_write,
+                                      test_tun_signal_setup,
+                                      test_tun_signal_teardown),
+    };
+
+  return cmocka_run_group_tests(tun_tests, NULL, NULL);
+}

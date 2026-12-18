@@ -1,0 +1,60 @@
+############################################################################
+# apps/canutils/libopencyphal/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config CANUTILS_LIBOPENCYPHAL
+	bool "libcanard OpenCyphal Cyphal/CAN Library"
+	default n
+	depends on NET_CAN && ALLOW_MIT_COMPONENTS
+	---help---
+		Enable the OpenCyphal Cyphal/CAN library.
+
+if CANUTILS_LIBOPENCYPHAL
+
+config LIBOPENCYPHAL_URL
+	string "libcanard URL"
+	default "https://github.com/OpenCyphal/libcanard/archive"
+	---help---
+		libcanard URL.
+
+config LIBOPENCYPHAL_VERSION
+	string "libcanard Version"
+	default "cde670347425023480a1417fcd603b27c8eb06c1"
+	---help---
+		libcanard version.
+
+config O1HEAP_URL
+	string "O(1) heap URL"
+	default "https://github.com/pavel-kirienko/o1heap/archive"
+	---help---
+		O(1) heap allocator URL.
+
+config O1HEAP_VERSION
+	string "O(1) heap Version"
+	default "b21b069e4b971d3016dd232784faca6f7d9fd724"
+	---help---
+		O(1) heap allocator version.
+
+endif

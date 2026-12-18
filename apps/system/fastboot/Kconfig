@@ -1,0 +1,124 @@
+############################################################################
+# apps/system/fastboot/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menuconfig SYSTEM_FASTBOOTD
+	bool "fastbootd"
+	default n
+	depends on USBFASTBOOT || (NET_TCP && NET_TCPBACKLOG) || SERIAL
+	---help---
+		Fastboot daemon supporting multiple transports concurrently.
+		Enable at least one transport (USB, TCP, Serial).
+		The USB transport depends on USBFASTBOOT.
+		The TCP network transport depends on NET_TCP and NET_TCPBACKLOG.
+		The Serial transport depends on SERIAL.
+		Each transport can be individually disabled via
+		SYSTEM_FASTBOOTD_USB / SYSTEM_FASTBOOTD_TCP below.
+
+if SYSTEM_FASTBOOTD
+
+config SYSTEM_FASTBOOTD_PRIORITY
+	int "fastboot task priority"
+	default 100
+
+config SYSTEM_FASTBOOTD_STACKSIZE
+	int "fastboot stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config SYSTEM_FASTBOOTD_DOWNLOAD_MAX
+	int "fastboot download buffer size"
+	default 73728
+
+config SYSTEM_FASTBOOTD_DOWNLOAD_ADDR
+	hex "fixed download buffer address (0 = malloc)"
+	default 0x0
+
+config SYSTEM_FASTBOOTD_USB
+	bool "Fastboot USB transport"
+	default y
+	depends on USBFASTBOOT
+	---help---
+		Enable USB transport for fastboot daemon.
+
+config SYSTEM_FASTBOOTD_USB_BOARDCTL
+	bool "USB Board Control"
+	default n
+	depends on BOARDCTL
+	depends on BOARDCTL_USBDEVCTRL
+	depends on SYSTEM_FASTBOOTD_USB
+	---help---
+		Connect usbdev before running fastboot daemon.
+
+config SYSTEM_FASTBOOTD_TCP
+	bool "Fastboot TCP transport"
+	default y
+	depends on NET_TCP
+	depends on NET_TCPBACKLOG
+	---help---
+		Enable TCP network transport for fastboot daemon.
+
+config SYSTEM_FASTBOOTD_SHELL
+	bool "Execute custom commands"
+	default n
+	depends on SCHED_CHILD_STATUS
+	depends on PIPES && LIBC_EXECFUNCS && SCHED_WAITPID
+	---help---
+		Enable to support executing custom commands.
+		e.g. fastboot oem shell ps
+		e.g. fastboot oem shell "mkrd -m 10 -s 512 640"
+
+config SYSTEM_FASTBOOTD_NET_INIT
+	bool "Network initialization"
+	default n
+	depends on SYSTEM_FASTBOOTD_TCP
+	select NETUTILS_NETINIT
+	---help---
+		This option enables/disables all network initialization in fastboot server.
+
+config SYSTEM_FASTBOOTD_SERIAL
+	bool "Fastboot serial transport"
+	default n
+	depends on SERIAL
+	---help---
+		Enable serial (UART) transport for fastboot daemon.
+		Reuses TCP v1 wire framing (FB01 handshake + 8-byte length prefix).
+		The host side can use socat to bridge the UART to a TCP socket.
+
+config SYSTEM_FASTBOOTD_SERIAL_PORT
+	string "Serial device path"
+	default "/dev/ttyS1"
+	depends on SYSTEM_FASTBOOTD_SERIAL
+
+config SYSTEM_FASTBOOTD_MKGPT
+	bool "oem mkgpt partition table write"
+	default n
+	select FSUTILS_MKGPT_LIB
+	---help---
+		Enable the "fastboot oem mkgpt <dev>" command: parse the
+		staged partition table text and write a GPT to a whole-disk
+		device.  The command consumes the staged download buffer and
+		requires a reboot before further partitions can be flashed.
+
+endif # SYSTEM_FASTBOOTD

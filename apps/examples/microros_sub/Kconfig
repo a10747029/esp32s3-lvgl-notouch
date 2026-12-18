@@ -1,0 +1,52 @@
+############################################################################
+# apps/examples/microros_sub/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config EXAMPLES_MICROROS_SUB
+	tristate "micro-ROS int32 subscriber example"
+	default n
+	depends on SYSTEM_MICROROS
+	---help---
+		Minimal micro-ROS subscriber that creates a node, subscribes to
+		the topic /nuttx_sub with std_msgs/Int32, and prints each
+		received value.  Drives an rclc_executor spin loop and is used
+		together with microros_pub (or any external publisher) to
+		validate the NuttX-native transport in the receive direction.
+
+if EXAMPLES_MICROROS_SUB
+
+config EXAMPLES_MICROROS_SUB_PROGNAME
+	string "Program name"
+	default "microros_sub"
+
+config EXAMPLES_MICROROS_SUB_PRIORITY
+	int "micro-ROS sub task priority"
+	default 100
+
+config EXAMPLES_MICROROS_SUB_STACKSIZE
+	int "micro-ROS sub stack size"
+	default 8192
+
+endif

@@ -1,0 +1,61 @@
+############################################################################
+# arch/mips/src/jz4780/Make.defs
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+
+# The start-up, "head", file
+
+HEAD_ASRC = jz4780_head.S
+
+# Common MIPS files
+
+include mips32/Make.defs
+
+# Required JZ4780 files
+
+ifeq ($(CONFIG_ALLOW_BSD_COMPONENTS),y)
+CHIP_ASRCS  = mti_cache.S
+endif
+
+CHIP_CSRCS  = jz4780_lowinit.c jz4780_exception.c jz4780_decodeirq.c
+CHIP_CSRCS += jz4780_irq.c jz4780_timerisr.c jz4780_gpio.c
+CHIP_CSRCS += jz4780_cache.c
+
+ifeq ($(CONFIG_JZ4780_RNG),y)
+CHIP_CSRCS += jz4780_rng.c
+endif
+
+ifeq ($(CONFIG_USBHOST),y)
+CHIP_CSRCS += jz_usbhost.c
+
+ifeq ($(CONFIG_JZ4780_OHCI),y)
+CHIP_CSRCS += jz4780_ohci.c
+endif
+
+ifeq ($(CONFIG_JZ4780_EHCI),y)
+CHIP_CSRCS += jz4780_ehci.c
+endif
+endif
+
+ifeq ($(CONFIG_ALLOW_BSD_COMPONENTS),y)
+ifeq ($(CONFIG_JZ4780_LCD),y)
+CHIP_CSRCS += jz4780_lcd.c
+endif
+endif

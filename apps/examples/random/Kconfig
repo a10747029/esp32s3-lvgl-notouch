@@ -1,0 +1,52 @@
+############################################################################
+# apps/examples/random/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config EXAMPLES_RANDOM
+	tristate "/dev/random test"
+	default n
+	depends on DEV_RANDOM
+	---help---
+		Enable a simple test of /dev/random
+
+if EXAMPLES_RANDOM
+
+config EXAMPLES_MAXSAMPLES
+	int "I/O buffer size"
+	default 64
+	---help---
+		This is the size of the /dev/random I/O buffer in units of 32-bit
+		samples.  Careful!  This buffer is allocated on the stack as needed!
+
+config EXAMPLES_NSAMPLES
+	int "Default samples"
+	default 8
+	---help---
+		When you execute the rand command, a number of samples ranging from
+		1 to EXAMPLES_MAXSAMPLES may be specified.  If no argument is
+		specified, this is the default number of samples that will be
+		collected and displayed.
+
+endif

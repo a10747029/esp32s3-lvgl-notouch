@@ -1,0 +1,63 @@
+############################################################################
+# boards/arm/stm32f2/stm3220g-eval/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_STM3220G_EVAL
+
+config STM3220G_LCD
+	bool "Select support for the STM3210E-EVAL LCD"
+	default y
+	depends on LCD && STM32_FSMC
+	---help---
+		Enable support for the LCD on the STM3220G-EVAL board.  See additional,
+		LCD-common settings in the drivers/lcd Kconfig file.
+
+config LCD_RDSHIFT
+	int "LCD data shift"
+	default 5
+	depends on STM3220G_LCD
+	---help---
+		When reading 16-bit gram data, there appears to be a shift in the returned
+		data.  This value fixes the offset.  Default 5.
+
+config STM32_ILI9320_DISABLE
+	bool "Disable LCD_ILI9320 (and LCD_ILI9321) support"
+	default n
+	depends on STM3220G_LCD
+	---help---
+		The LCD driver dynamically selects the LCD based on the reported LCD
+		ID value.  However, code size can be reduced by suppressing support for
+		individual LCDs using this option.
+
+config STM32_ILI9325_DISABLE
+	bool "Disable LCD_ILI9325 support"
+	default n
+	depends on STM3220G_LCD
+	---help---
+		The LCD driver dynamically selects the LCD based on the reported LCD
+		ID value.  However, code size can be reduced by suppressing support for
+		individual LCDs using this option
+
+endif

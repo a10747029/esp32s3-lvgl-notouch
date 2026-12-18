@@ -1,0 +1,578 @@
+############################################################################
+# mm/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+choice
+	prompt "Build heap manager"
+	default MM_DEFAULT_MANAGER
+
+config MM_DEFAULT_MANAGER
+	bool "Default heap manager"
+	---help---
+		NuttX original memory manager strategy.
+
+config MM_TLSF_MANAGER
+	bool "TLSF heap manager"
+	---help---
+		TLSF memory manager strategy.
+
+config MM_BUMP_ALLOCATOR
+	bool "Bump-only allocator (no free/realloc)"
+	---help---
+		Pure bump allocator for functional safety (ASIL-D).
+		Only provides malloc -- does NOT provide free() or realloc().
+
+		free() and realloc() of a bump-allocated pointer are handled
+		through the heap forbid policy: by default they are no-ops
+		(memory is never reclaimed), and a board hook may decide to
+		skip or allow them.  realloc(NULL, size) forwards to malloc.
+
+config MM_POOL_MANAGER
+	bool "Pool only memory manager"
+	depends on MM_POOL_PARAM != ""
+	depends on !BUILD_KERNEL
+	depends on !MM_KERNEL_HEAP || MM_POOL_PARAM_KERNEL != ""
+	depends on MM_HEAP_MEMPOOL_THRESHOLD > 0
+	---help---
+		NuttX memory manager strategy that serves every allocation from
+		multi-level memory pools; there is no general free list.  Every
+		heap needs a pool layout: the user heap takes it from
+		MM_POOL_PARAM and the kernel heap from MM_POOL_PARAM_KERNEL.
+		A kernel build has one on-demand heap per process and cannot
+		use this manager.
+
+config MM_CUSTOMIZE_MANAGER
+	bool "Customized heap manager"
+	---help---
+		Customized memory manager policy. The build will fail
+		if the MM heap module not defined by customer.
+
+endchoice
+
+config MM_POOL_PARAM
+	string "Mempool block size and number for user"
+	---help---
+		Configure memory pool parameters as a single string with space-separated
+		values in this strict order:
+		poolsize: array of block size(bytes) for pool
+		npools: total number of pools
+		throttle: throttle threshold when allocate from the mempool, 0 means no limit
+		threshold: max allocation size for pool management
+		chunksize: multiples pool chunk size
+		init_chunksize: multiples pool chunk initial size
+		expandsize: expand size for each mempool in multiple mempool
+		dict_expandsize: expand size for multiple mempool's dictionary
+		example for one CPU:
+		{(size_t[]){4,8,16,32,64,128,256},7,0,256,4096,65536,4096,4096}
+		For multiple CPUs list one such brace group per CPU, separated by
+		commas.
+
+config MM_INLINE_ADDFREECHUNK
+	bool "Inline mm_addfreechunk()"
+	default !DEFAULT_SMALL
+	depends on MM_DEFAULT_MANAGER
+	---help---
+		Inline mm_addfreechunk() into every heap caller for speed.  Disable
+		to emit one shared copy instead and save code space.
+
+config MM_UMM_CUSTOMIZE_MANAGER
+	bool "Customized heap manager"
+	default n
+	---help---
+		Customized memory manager policy. The build will fail
+		if the umm heap module not defined by customer.
+
+config MM_KERNEL_HEAP
+	bool "Kernel dedicated heap"
+	default BUILD_PROTECTED || BUILD_KERNEL
+	---help---
+		Under Flat build, this option will enable a separate heap for the kernel.
+		By separating the kernel and userspace heaps, the user is granted more
+		control over the heaps placement within the memory hierarchy, which is
+		specially useful for microcontrollers that provide External RAM.
+		Besides segregating the kernel and userspace allocations, this feature
+		does not prevent the userspace from accessing the kernel heap.
+
+		As for Protected and Kernel builds, this feature partitions heap memory
+		into two parts:
+		(1) a protected, kernel-mode heap accessible only by the NuttX kernel,
+		and (2) an unprotected user-mode heap for use by applications.
+		If you are only interested in protecting the kernel from read access,
+		then this option is not necessary. If you wish to secure the kernel data
+		as well, then this option should be selected.
+
+		The kernel heap size that is used is provided a a platform-specific
+		up_allocate_kheap() interface.  This configuration setting is made
+		available to that platform specific code.  However, the
+		up_allocate_kheap() interface may chose to ignore this setting if it
+		has a more appropriate heap allocation strategy.
+
+config MM_KERNEL_HEAPSIZE
+	int "Kernel heap size"
+	default 8192
+	depends on MM_KERNEL_HEAP
+	---help---
+		This is the size of the a protected, kernel-mode heap (in bytes).
+		The remaining of available memory is given to the unprotected
+		user-mode heap.  This value may need to be aligned to units of the
+		size of the smallest memory protection region.
+
+config MM_POOL_PARAM_KERNEL
+	string "Mempool block size and number for kernel"
+	depends on MM_KERNEL_HEAP
+	---help---
+		Configure memory pool parameters as a single string with space-separated
+		values in this strict order:
+		poolsize: array of block size(bytes) for pool
+		npools: total number of pools
+		throttle: throttle threshold when allocate from the mempool, 0 means no limit
+		threshold: max allocation size for pool management
+		chunksize: multiples pool chunk size
+		init_chunksize: multiples pool chunk initial size
+		expandsize: expand size for each mempool in multiple mempool
+		dict_expandsize: expand size for multiple mempool's dictionary
+		example for one CPU:
+		{(size_t[]){4,8,16,32,64,128,256},7,0,256,4096,65536,4096,4096}
+		For multiple CPUs list one such brace group per CPU, separated by
+		commas.
+
+config MM_DEFAULT_ALIGNMENT
+	int "Memory default alignment in bytes"
+	default 16 if ARCH_64BIT
+	default 8
+	range 0 64
+	---help---
+		The memory default alignment in bytes, if this value is 0, the real
+		memory default alignment is equal to sizoef(uintptr), if this value
+		is not 0, this value must be 2^n and at least sizeof(uintptr).
+		The default is 16 on 64-bit architectures: malloc() must return
+		memory aligned for every type, and alignof(max_align_t) is 16 there.
+
+config MM_SMALL
+	bool "Small memory model"
+	default n
+	depends on MM_DEFAULT_MANAGER
+	---help---
+		Each memory allocation has a small allocation overhead.  The size
+		of that overhead is normally determined by the "width" of the
+		address support by the MCU.  MCUs that support 16-bit addressability
+		have smaller overhead than devices that support 32-bit addressability.
+		However, there are many MCUs that support 32-bit addressability *but*
+		have internal SRAM of size less than or equal to 64Kb.  In this case,
+		MM_SMALL can be defined so that those MCUs will also benefit
+		from the smaller, 16-bit-based allocation overhead.
+
+		WARNING:  This selection will also change the alignment of allocated
+		memory.  For example, on ARM memory will have 8-byte alignment by
+		default.  If MM_SMALL is selected, then allocated memory will have
+		only 4-byte alignment.  This may be important on some platforms where
+		64-bit data is in allocated structures and 8-byte alignment is required.
+
+config MM_REGIONS
+	int "Number of memory regions"
+	default 1
+	---help---
+		If the architecture includes multiple, non-contiguous regions of
+		memory to allocate from, this specifies the number of memory regions
+		that the memory manager must handle and enables the API
+		mm_addregion(heap, start, end);
+
+config MM_FILL_ALLOCATIONS
+	bool "Fill allocations with debug value"
+	default n
+	---help---
+		Fill all malloc() allocations with MM_ALLOC_MAGIC.
+		Fill all add_addregion() with MM_INIT_MAGIC.
+		Fill all free() with MM_FREE_MAGIC.
+		This helps detecting uninitialized variable errors.
+
+config MM_RECORD_PID
+	bool "Record pid in memory block"
+	default n
+	---help---
+		Enable the pid record in memory block.
+
+config MM_RECORD_SEQNO
+	bool "Record sequence number in memory block"
+	default n
+	---help---
+		Enable the sequence number record in memory block.
+
+config MM_RECORD_STACK
+	bool "Record backtrace for memory block"
+	default n
+	depends on LIBC_BACKTRACE_DEPTH > 0
+	---help---
+		Config the depth of backtrace stack in memory block by specified
+		this config.
+
+config MM_RECORD_STACK_SKIP
+	int "Skip depth of backtrace stack"
+	default 3
+	depends on MM_RECORD_STACK > 0
+	---help---
+		Config the skip depth of backtrace stack in memory block by specified
+		this config.
+
+config MM_RECORD_STACK_DEFAULT
+	bool "Enable backtrace record by default"
+	default n
+	depends on MM_RECORD_STACK > 0
+	---help---
+		Enable the backtrace record by default.
+
+config MM_DUMP_ON_FAILURE
+	bool "Dump heap info on allocation failure"
+	default n
+	depends on DEBUG_MM
+
+config MM_DUMP_DETAILS_ON_FAILURE
+	bool "Dump all used memory blocks on allocation failure"
+	default n
+	depends on MM_DUMP_ON_FAILURE
+
+config MM_PANIC_ON_FAILURE
+	bool "Panic on allocation failure"
+	default n
+	depends on DEBUG_MM
+
+config MM_FREE_DELAYCOUNT_MAX
+	int "Maximum memory nodes can be delayed to free"
+	default 0
+	---help---
+		Set to 0 to disable the delayed free mechanism. Otherwise,
+		the value decides the maximum number of memory nodes that
+		will be delayed to free.
+
+config MM_HEAP_BIGGEST_COUNT
+	int "The largest malloc element dump count"
+	default 30
+	---help---
+		The dump support for largest allocated memory.
+		If too big, should take care of stack usage.
+		Define 0 to disable largest allocated element dump feature.
+
+config MM_HEAP_FORBID
+	bool "Enable heap alloc/free forbid feature"
+	default n
+	---help---
+		When enabled, a heap can be put into a "forbid" state via
+		mm_heap_forbid(). Any alloc/free that hits the forbid state
+		invokes the board hook board_heap_forbid_hook(), whose return
+		value decides whether to skip (true) or allow (false) the
+		operation. Board layer implements this weak function.
+
+		When disabled, mm_heap_forbid() API is not available and there
+		is zero runtime/footprint overhead.
+
+choice
+	prompt "Heap forbid initial state"
+	default MM_HEAP_FORBID_INIT_NONE
+	depends on MM_HEAP_FORBID
+	---help---
+		Selects the initial forbid mask applied to the system heaps
+		(the user heap in umm_initialize() and the kernel heap in
+		kmm_initialize()). All heaps are created in the "allow all"
+		state; this mask is only applied to those two system heaps.
+		Other heaps (FS heap, custom heaps) always start as
+		MM_FORBID_NONE. The mask can still be changed at runtime via
+		mm_heap_forbid().
+
+config MM_HEAP_FORBID_INIT_NONE
+	bool "No forbid initially"
+	---help---
+		Neither alloc nor free is forbidden for the system heaps.
+
+config MM_HEAP_FORBID_INIT_ALLOC
+	bool "Forbid alloc initially"
+	---help---
+		malloc/memalign/realloc are forbidden for the system heaps.
+
+config MM_HEAP_FORBID_INIT_FREE
+	bool "Forbid free initially"
+	---help---
+		free is forbidden for the system heaps.
+
+config MM_HEAP_FORBID_INIT_BOTH
+	bool "Forbid both alloc and free initially"
+	---help---
+		Both alloc and free are forbidden for the system heaps.
+
+endchoice
+
+config MM_HEAP_MEMPOOL_THRESHOLD
+	int "Threshold for malloc size to use multi-level mempool"
+	default -1
+	---help---
+		If the size of the memory requested by the user is less
+		than the threshold, the memory will be requested from the
+		multiple mempool by default.
+		 > 0 Enable pool feature, and set umm/kmm pool threshold size.
+		== 0 Enable pool feature, but disable the umm/kmm pool function.
+		 < 0 Disable pool feature.
+
+if MM_HEAP_MEMPOOL_THRESHOLD > 0
+
+config MM_HEAP_MEMPOOL_WAIT_RELEASE
+	bool "If wait for other tasks to release memory"
+	default n
+	---help---
+		If the macro is set to true, when the memory pool fails to allocate
+		available memory, the current task will block and wait for other tasks
+		to release memory. Once memory is released by other tasks, the blocked
+		task will be awakened and re-attempt to allocate memory from
+		the memory pool.
+
+config MM_HEAP_MEMPOOL_EXPAND_SIZE
+	int "The expand size for each mempool in multiple mempool"
+	default 4096
+	---help---
+		This size describes the size of each expansion of each memory
+		pool with insufficient memory in the multi-level memory pool.
+
+config MM_HEAP_MEMPOOL_DICTIONARY_EXPAND_SIZE
+	int "The expand size for multiple mempool's dictionary"
+	default MM_HEAP_MEMPOOL_EXPAND_SIZE
+	---help---
+		This size describes the multiple mempool dictionary expand.
+
+config MM_HEAP_MEMPOOL_CHUNK_SIZE
+	int "The multiples pool chunk size"
+	default 0
+	---help---
+		This size describes the multiple mempool chunk size.
+
+config MM_HEAP_MEMPOOL_INIT_CHUNK_SIZE
+	int "The multiples pool chunk initial size"
+	default MM_HEAP_MEMPOOL_CHUNK_SIZE
+	---help---
+		This size describes the multiples pool chunk initial size.
+		Set the size of the first allocation when mempool is initialized
+		to avoid fragmentation caused by multiple allocations
+
+config MM_MIN_BLKSIZE
+	int "Minimum memory block size"
+	default 0
+	---help---
+		Users can configure the minimum memory block size as needed
+
+endif # MM_HEAP_MEMPOOL_THRESHOLD > 0
+
+config ARCH_HAVE_HEAP2
+	bool
+	default n
+
+if ARCH_HAVE_HEAP2
+
+config HEAP2_BASE
+	hex "Start address of second user heap region"
+	default 0x00000000
+	---help---
+		The base address of the second heap region.
+
+config HEAP2_SIZE
+	int "Size of the second user heap region"
+	default 0
+	---help---
+		The size of the second heap region.
+
+endif # ARCH_HAVE_HEAP2
+
+config GRAN
+	bool "Enable Granule Allocator"
+	default n
+	---help---
+		Enable granule allocator support.  Allocations will be aligned to the
+		granule size; allocations will be in units of the granule size.
+		Larger granules will give better performance and less overhead but
+		more losses of memory due to alignment and quantization waste.
+
+		NOTE: The current implementation also restricts the maximum
+		allocation size to 32 granules.  That restriction could be
+		eliminated with some additional coding effort.
+
+if GRAN
+
+config GRAN_INTR
+	bool "Interrupt level support"
+	default MM_PGALLOC && SMP
+	---help---
+		Normally mutual exclusive access to granule allocator data is assured
+		using a semaphore.  If this option is set then, instead, mutual
+		exclusion logic will disable interrupts.  While this options is more
+		invasive to system performance, it will also support use of the granule
+		allocator from interrupt level logic.
+
+		The page allocator takes the lock once for each page.  With SMP, a
+		semaphore can be given to a thread that waits for a CPU, and all
+		page allocations then wait for that thread.  This option is the
+		default for MM_PGALLOC with SMP.
+
+config DEBUG_GRAN
+	bool "Granule Allocator Debug"
+	default n
+	depends on DEBUG_FEATURES
+	---help---
+		Just like DEBUG_MM, but only generates output from the gran
+		allocation logic.
+
+endif # GRAN
+
+config MM_PGALLOC
+	bool "Enable Page Allocator"
+	default n
+	depends on ARCH_USE_MMU
+	select GRAN
+	---help---
+		Enable support for a MMU physical page allocator based on the
+		granule allocator.
+
+if MM_PGALLOC
+
+config MM_PGSIZE
+	int "Page Size"
+	default 4096
+	---help---
+		The MMU page size.  Must be one of {1024, 2048, 4096, 8192, 16384,
+		32768, or 65536}.  This is easily extensible, but only those values
+		are currently support.  64 KB (65536) matches the ESP32-S3 cache-MMU
+		page size.
+
+config DEBUG_PGALLOC
+	bool "Page Allocator Debug"
+	default n
+	depends on DEBUG_FEATURES
+	---help---
+		Just like DEBUG_MM, but only generates output from the page
+		allocation logic.
+
+endif # MM_PGALLOC
+
+config MM_SHM
+	bool "Shared memory support"
+	default n
+	depends on MM_PGALLOC && BUILD_KERNEL
+	select ARCH_VMA_MAPPING
+	---help---
+		Build support for mapping physical memory to user-space via
+		shared memory interfaces like shmget(), shmat(), shmctl(),
+		etc, or device mapping interfaces like vm_map_region() etc.
+
+config MM_KMAP
+	bool "Support for dynamic kernel virtual mappings"
+	default n
+	depends on MM_PGALLOC && BUILD_KERNEL
+	select ARCH_KVMA_MAPPING
+	---help---
+		Build support for dynamically mapping pages from the page pool into
+		kernel virtual memory. This includes pages that are already mapped
+		for user.
+
+config MM_HEAP_MEMPOOL_RECORD_STACK_SKIP
+	int "The skip depth of backtrace for mempool"
+	default 6
+	depends on MM_RECORD_STACK > 0
+	---help---
+		This number is the skipped backtrace depth for mempool.
+
+config FS_PROCFS_EXCLUDE_MEMPOOL
+	bool "Exclude mempool from procfs"
+	default DEFAULT_SMALL
+	depends on FS_PROCFS
+
+source "mm/kasan/Kconfig"
+
+config MM_UBSAN
+	bool "Undefined Behavior Sanitizer"
+	default n
+	---help---
+		UBSan is a fast undefined behavior detector. UBSan modifies
+		the program at compile-time to catch various kinds of
+		undefined behavior during program execution
+
+if MM_UBSAN
+
+config MM_UBSAN_ALL
+	bool "Enable UBSan for the entire image"
+	default y
+	---help---
+		This option activates UBSan instrumentation for the
+		entire image. If you don't enable this option, you have to
+		explicitly specify "-fsanitize=undefined" for
+		the files/directories you want to check. Enabling this option
+		will get image size increased and performance decreased
+		significantly.
+
+config MM_UBSAN_OPTION
+	string "UBSan options"
+	default "-fsanitize=undefined"
+	---help---
+		This option activates specified UBSan instrumentation. Please
+		refer to https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html
+		for available options.
+
+config MM_UBSAN_TRAP_ON_ERROR
+	bool "Enable UBSan trap on error to crash immediately"
+	default n
+	---help---
+		The undefined instruction trap should cause your program to crash,
+		save the code space significantly.
+
+config MM_UBSAN_DUMMY
+	bool "Bypass Undefined Behaviour Sanitizer Runtime Actions"
+	default n
+	---help---
+		Allow to compile with UBSAN enabled but disables runtime actions.
+
+endif # MM_UBSAN
+
+config MM_TASK_HEAP
+	bool "support task heap"
+	default n
+	depends on !BUILD_KERNEL
+	depends on MM_KERNEL_HEAP
+	---help---
+		Support task heap.
+
+if MM_TASK_HEAP
+
+config MM_TASK_HEAP_DEFAULT_SIZE
+	int "Task heap default size"
+	default 0
+	---help---
+		Use this option to set the default task heap size.  The default
+		of zero means a task with no heapsize configured shares the user
+		heap without initializing a private one.  Set a nonzero value to
+		give such tasks a private heap of this size instead.
+
+config MM_TASK_HEAP_DEFAULT_ALIGN
+	int "Task heap default alignment"
+	default 32
+	---help---
+		Task heap base alignment.
+
+endif # MM_TASK_HEAP
+
+source "mm/iob/Kconfig"

@@ -1,0 +1,53 @@
+############################################################################
+# apps/examples/adjtime/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config EXAMPLES_ADJTIME
+	tristate "Ajdtime function example"
+	default n
+	depends on CLOCK_ADJTIME
+	---help---
+		Enable the adjtime example. This application demonstrates the usage
+		of adjtime() interface used to synchronize system clock time if
+		its value varies from real time (usually get by external RTC).
+
+if EXAMPLES_ADJTIME
+
+config EXAMPLES_ADJTIME_PROGNAME
+	string "Program name"
+	default "adjtime"
+	---help---
+		This is the name of the program that will be used when the NSH ELF
+		program is installed.
+
+config EXAMPLES_ADJTIME_PRIORITY
+	int "Adjtime task priority"
+	default 100
+
+config EXAMPLES_ADJTIME_STACKSIZE
+	int "Adjtime stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+endif

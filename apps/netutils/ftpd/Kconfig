@@ -1,0 +1,88 @@
+############################################################################
+# apps/netutils/ftpd/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config NETUTILS_FTPD
+	bool "FTP server"
+	default n
+	depends on NET_TCP
+	---help---
+		Enable support for the FTP server.
+
+if NETUTILS_FTPD
+
+config FTPD_VENDORID
+	string "FTPD vendor ID"
+	default "NuttX"
+	---help---
+		The vendor name used in FTP status responses.
+
+config FTPD_SERVERID
+	string "FTPD server ID"
+	default "NuttX FTP Server"
+	---help---
+		The server identification string used in FTP greetings and status
+		responses.
+
+config FTPD_CMDBUFFERSIZE
+	int "FTPD command buffer size"
+	default 128
+	---help---
+		The maximum size of one FTP command in bytes.
+
+config FTPD_DATABUFFERSIZE
+	int "FTPD data I/O buffer size"
+	default 512
+	---help---
+		The size in bytes of the heap-allocated I/O buffer used for FTP
+		data transfers (STOR, APPE, RETR, LIST).  Larger sector-aligned
+		sizes (e.g. 16384 or 32768) enable multi-sector block transfers on
+		SD/eMMC media and improve TCP throughput.
+
+config FTPD_BUFFER_ALIGNMENT
+	int "FTPD data buffer alignment"
+	default 0
+	---help---
+		Align the FTP data I/O buffer to N bytes (0 uses default malloc
+		alignment).  Set to the data cache line size (e.g. 32 or 64) on
+		targets with D-Cache and DMA block drivers so direct zero-copy
+		transfers (such as CONFIG_FAT_DIRECT_RETRY) do not fall back to
+		single-sector bounce buffers.
+
+config FTPD_WORKERSTACKSIZE
+	int "FTPD server thread stack size"
+	default DEFAULT_TASK_STACKSIZE
+
+config FTPD_LOGIN_PASSWD
+	bool "Verify FTPD server login with encrypted password file"
+	default n
+	depends on FSUTILS_PASSWD
+	---help---
+		Use the content of an encrypted password file to verify user
+		credentials.  This option requires that you have selected
+		CONFIG_FSUTILS_PASSWD to enable the access methods of
+		apps/fsutils/passwd.
+
+endif

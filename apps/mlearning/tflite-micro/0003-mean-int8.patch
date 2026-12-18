@@ -1,0 +1,96 @@
+From 9507345939722d4bc2f2791394217680fc5c987b Mon Sep 17 00:00:00 2001
+From: xinhaiteng <xinhaiteng@xiaomi.com>
+Date: Wed, 24 Apr 2024 09:26:54 +0800
+Subject: [PATCH] tflite: add mean-int8 operator
+
+VELAPLATFO-30990
+
+Separate the Int8 implementation of the 'mean' operator to reduce the code size.
+
+Change-Id: I5eb9e3cc939668b6531ef9e56f7c32090f1de141
+Signed-off-by: xinhaiteng <xinhaiteng@xiaomi.com>
+---
+diff --git a/tensorflow/lite/micro/kernels/reduce.cc b/tensorflow/lite/micro/kernels/reduce.cc
+index 5a4bfc4..a3b7ce9 100644
+--- a/tensorflow/lite/micro/kernels/reduce.cc
++++ b/tensorflow/lite/micro/kernels/reduce.cc
+@@ -55,6 +55,11 @@ TfLiteStatus EvalMean(TfLiteContext* context, TfLiteNode* node) {
+                         static_cast<OpDataReduce*>(node->user_data));
+ }
+ 
++TfLiteStatus EvalMeanInt8(TfLiteContext* context, TfLiteNode* node) {
++  return EvalMeanHelperInt8(context, node,
++                            static_cast<OpDataReduce*>(node->user_data));
++}
++
+ TfLiteStatus EvalMax(TfLiteContext* context, TfLiteNode* node) {
+   OpDataReduce* op_data = static_cast<OpDataReduce*>(node->user_data);
+   return EvalMaxHelper(context, node, op_data);
+@@ -81,6 +86,10 @@ TFLMRegistration Register_MEAN() {
+   return tflite::micro::RegisterOp(InitReduce, PrepareMeanOrSum, EvalMean);
+ }
+ 
++TFLMRegistration Register_MEAN_INT8() {
++  return tflite::micro::RegisterOp(InitReduce, PrepareMeanOrSum, EvalMeanInt8);
++}
++
+ TFLMRegistration Register_REDUCE_MAX() {
+   return tflite::micro::RegisterOp(InitReduce, PrepareMinMax, EvalMax);
+ }
+diff --git a/tensorflow/lite/micro/kernels/reduce.h b/tensorflow/lite/micro/kernels/reduce.h
+index 6d7808f..abbdc03 100644
+--- a/tensorflow/lite/micro/kernels/reduce.h
++++ b/tensorflow/lite/micro/kernels/reduce.h
+@@ -53,12 +53,15 @@ TfLiteStatus EvalMinHelper(TfLiteContext* context, TfLiteNode* node,
+                            OpDataReduce* op_data);
+ TfLiteStatus EvalMeanHelper(TfLiteContext* context, TfLiteNode* node,
+                             OpDataReduce* op_data);
++TfLiteStatus EvalMeanHelperInt8(TfLiteContext* context, TfLiteNode* node,
++                                OpDataReduce* op_data);
+ TfLiteStatus EvalSumHelper(TfLiteContext* context, TfLiteNode* node,
+                            OpDataReduce* op_data);
+ TfLiteStatus EvalAllHelper(TfLiteContext* context, TfLiteNode* node,
+                            OpDataReduce* op_data);
+ 
+ TFLMRegistration Register_MEAN();
++TFLMRegistration Register_MEAN_INT8();
+ TFLMRegistration Register_REDUCE_MAX();
+ TFLMRegistration Register_REDUCE_MIN();
+ TFLMRegistration Register_SUM();
+@@ -67,6 +70,7 @@ TFLMRegistration Register_REDUCE_ALL();
+ }  // namespace micro
+ using micro::OpDataReduce;
+ using micro::Register_MEAN;
++using micro::Register_MEAN_INT8;
+ using micro::Register_REDUCE_ALL;
+ using micro::Register_REDUCE_MAX;
+ using micro::Register_REDUCE_MIN;
+diff --git a/tensorflow/lite/micro/kernels/reduce_common.cc b/tensorflow/lite/micro/kernels/reduce_common.cc
+index 4fe6347..6172bb1 100644
+--- a/tensorflow/lite/micro/kernels/reduce_common.cc
++++ b/tensorflow/lite/micro/kernels/reduce_common.cc
+@@ -349,6 +349,24 @@ TfLiteStatus EvalMeanHelper(TfLiteContext* context, TfLiteNode* node,
+   return kTfLiteOk;
+ }
+ 
++TfLiteStatus EvalMeanHelperInt8(TfLiteContext* context, TfLiteNode* node,
++                                OpDataReduce* op_data) {
++  const TfLiteEvalTensor* input = tflite::micro::GetEvalInput(context, node, 0);
++  const TfLiteEvalTensor* axis = tflite::micro::GetEvalInput(context, node, 1);
++
++  int num_axis = static_cast<int>(ElementCount(*axis->dims));
++  int* input_iter = static_cast<int*>(
++      context->GetScratchBuffer(context, op_data->scratch_input_iter_idx));
++  int* resolved_axis = static_cast<int*>(
++      context->GetScratchBuffer(context, op_data->scratch_resolved_axis_idx));
++
++  TFLITE_DCHECK(input->type == kTfLiteInt8);
++  TF_LITE_ENSURE_OK(
++      context, EvalIntegerMean<int8_t>(context, node, num_axis, op_data,
++                                       input_iter, resolved_axis));
++  return kTfLiteOk;
++}
++
+ TfLiteStatus EvalMaxHelper(TfLiteContext* context, TfLiteNode* node,
+                            OpDataReduce* op_data) {
+   return EvalMinMaxHelper(context, node, op_data, kEvalMax);

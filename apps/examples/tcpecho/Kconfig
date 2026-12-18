@@ -1,0 +1,75 @@
+############################################################################
+# apps/examples/tcpecho/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config EXAMPLES_TCPECHO
+	tristate "Simple TCP echo server"
+	default n
+	---help---
+		Simple single threaded, poll based TCP echo server. This example
+		implements the TCP Echo Server from W. Richard Stevens
+		UNIX Network Programming Book.
+
+config EXAMPLES_TCPECHO_PORT
+	int "Server Port"
+	default 80
+	depends on EXAMPLES_TCPECHO
+
+config EXAMPLES_TCPECHO_BACKLOG
+	int "Listen Backlog"
+	default 8
+	depends on EXAMPLES_TCPECHO
+
+config EXAMPLES_TCPECHO_NCONN
+	int "Number of Connections"
+	default 8
+	depends on EXAMPLES_TCPECHO
+
+config EXAMPLES_TCPECHO_DHCPC
+	bool "DHCP Client"
+	default n
+	depends on EXAMPLES_TCPECHO && !NSH_NETINIT
+	select NETUTILS_DHCPC
+	select NETDB_DNSCLIENT
+
+config EXAMPLES_TCPECHO_NOMAC
+	bool "Use Canned MAC Address"
+	default n
+	depends on EXAMPLES_TCPECHO && !NSH_NETINIT
+
+config EXAMPLES_TCPECHO_IPADDR
+	hex "Target IP address"
+	default 0x0a000002
+	depends on EXAMPLES_TCPECHO && !NSH_NETINIT && !EXAMPLES_TCPECHO_DHCPC
+
+config EXAMPLES_TCPECHO_DRIPADDR
+	hex "Default Router IP address (Gateway)"
+	default 0x0a000001
+	depends on EXAMPLES_TCPECHO && !NSH_NETINIT
+
+config EXAMPLES_TCPECHO_NETMASK
+	hex "Network Mask"
+	default 0xffffff00
+	depends on EXAMPLES_TCPECHO && !NSH_NETINIT

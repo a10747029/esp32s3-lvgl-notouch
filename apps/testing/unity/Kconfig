@@ -1,0 +1,61 @@
+############################################################################
+# apps/testing/unity/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config TESTING_UNITY
+	bool "Unity testing support"
+	default n
+	---help---
+		Enable support for the Unity testing framework
+
+if TESTING_UNITY
+
+config TESTING_UNITY_URL
+	string "URL where Unity can be downloaded"
+	default "https://github.com/ThrowTheSwitch/Unity/archive"
+
+config TESTING_UNITY_VERSION
+	string "Version number"
+	default "2.5.2"
+
+config TESTING_UNITY_EXCLUDE_SETJMP
+	bool "Exclude SETJMP"
+	default y
+	---help---
+		Select this if your toolchain does not support setjmp
+
+config TESTING_UNITY_OUTPUT_COLOR
+	bool "Output color"
+	default n
+	---help---
+		Select this if you want to add some colors to your tests
+
+config TESTING_UNITY_PRINT_FORMATTED
+	bool "Unity printf"
+	default y
+	---help---
+		Select this if you you want to use the Unity TEST_PRINTF macro.
+
+endif # TESTING_UNITY

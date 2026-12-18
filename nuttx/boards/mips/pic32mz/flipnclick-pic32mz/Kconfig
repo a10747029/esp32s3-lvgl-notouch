@@ -1,0 +1,54 @@
+############################################################################
+# boards/mips/pic32mz/flipnclick-pic32mz/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+if ARCH_BOARD_FLIPNCLICK_PIC32MZ
+
+config FLIPNCLICK_PIC32MZ_SSD1306
+	bool "SSD1306 Click Present"
+	default n
+	depends on LCD_SSD1306
+	select NXSTART_EXTERNINIT if NX
+
+choice
+	prompt "SSD1306 mikroBUS"
+	default FLIPNCLICK_PIC32MZ_SSD1306_MBA
+	depends on FLIPNCLICK_PIC32MZ_SSD1306
+
+config FLIPNCLICK_PIC32MZ_SSD1306_MBA
+	bool "mikroBUS A"
+
+config FLIPNCLICK_PIC32MZ_SSD1306_MBB
+	bool "mikroBUS B"
+
+config FLIPNCLICK_PIC32MZ_SSD1306_MBC
+	bool "mikroBUS C"
+
+config FLIPNCLICK_PIC32MZ_SSD1306_MBD
+	bool "mikroBUS D"
+
+endchoice # SSD1306 mikroBUS
+
+endif # ARCH_BOARD_FLIPNCLICK_PIC32MZ

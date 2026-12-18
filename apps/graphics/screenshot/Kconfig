@@ -1,0 +1,55 @@
+############################################################################
+# apps/graphics/screenshot/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config GRAPHICS_SCREENSHOT
+	tristate "TIFF screenshot utility"
+	default n
+	depends on TIFF && NX
+	---help---
+		Generate a NX screenshot utility based on the TIFF library.
+
+if GRAPHICS_SCREENSHOT
+
+config SCREENSHOT_WIDTH
+	int "Screenshot width (in pixels)"
+	default 320
+	---help---
+		The width of the screenshot in pixels/columns.
+
+config SCREENSHOT_HEIGHT
+	int "Screenshot height (in lines)"
+	default 240
+	---help---
+		The height of the screenshot in pixels/rows.
+
+config SCREENSHOT_FORMAT
+	int "Screenshot color format"
+	default 9
+	---help---
+		See include/nuttx/video/fb.h for a list of color formats.  The default
+		value of 9 corresponds to FB_FMT_RGB16_565
+
+endif

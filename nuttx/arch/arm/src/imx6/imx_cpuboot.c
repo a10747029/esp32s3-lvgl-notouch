@@ -1,0 +1,239 @@
+/****************************************************************************
+ * arch/arm/src/imx6/imx_cpuboot.c
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.  The
+ * ASF licenses this file to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance with the
+ * License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+ * License for the specific language governing permissions and limitations
+ * under the License.
+ *
+ ****************************************************************************/
+
+/****************************************************************************
+ * Included Files
+ ****************************************************************************/
+
+#include <nuttx/config.h>
+
+#include <stdint.h>
+#include <assert.h>
+
+#include <nuttx/arch.h>
+#include <nuttx/sched.h>
+#include <arch/barriers.h>
+#include <arch/irq.h>
+
+#include "arm_internal.h"
+#include "hardware/imx_src.h"
+#include "sctlr.h"
+#include "smp.h"
+#include "scu.h"
+#include "gic.h"
+#include "mmu.h"
+
+#ifdef CONFIG_SMP
+
+/****************************************************************************
+ * Private Data
+ ****************************************************************************/
+
+static const uint32_t g_cpu_ctrl[CPU_SETSIZE] =
+{
+    0
+#if CPU_SETSIZE > 1
+  , SRC_SCR_CORE1_ENABLE
+#endif
+#if CPU_SETSIZE > 2
+  , SRC_SCR_CORE2_ENABLE
+#endif
+#if CPU_SETSIZE > 3
+  , SRC_SCR_CORE3_ENABLE
+#endif
+};
+
+static const uintptr_t g_cpu_gpr[CPU_SETSIZE] =
+{
+    IMX_SRC_GPR1
+#if CPU_SETSIZE > 1
+  , IMX_SRC_GPR3
+#endif
+#if CPU_SETSIZE > 2
+  , IMX_SRC_GPR5
+#endif
+#if CPU_SETSIZE > 3
+  , IMX_SRC_GPR7
+#endif
+};
+
+static const start_t g_cpu_boot[CPU_SETSIZE] =
+{
+  0,
+#if CPU_SETSIZE > 1
+  __cpu1_start,
+#endif
+#if CPU_SETSIZE > 2
+  __cpu2_start,
+#endif
+#if CPU_SETSIZE > 3
+  __cpu3_start
+#endif
+};
+
+/****************************************************************************
+ * Public Data
+ ****************************************************************************/
+
+/* Symbols defined via the linker script */
+
+extern uint8_t _vector_start[]; /* Beginning of vector block */
+
+/****************************************************************************
+ * Public Functions
+ ****************************************************************************/
+
+/****************************************************************************
+ * Name: imx_cpu_disable
+ *
+ * Description:
+ *   Called from CPU0 to make sure that all other CPUs are in the disabled
+ *   state.  This is a formality because the other CPUs are actually running
+ *   then we have probably already crashed.
+ *
+ * Input Parameters:
+ *   None
+ *
+ * Returned Value:
+ *   None
+ *
+ ****************************************************************************/
+
+void imx_cpu_disable(void)
+{
+  uint32_t regval;
+  uint32_t cpumask;
+
+  cpumask  = 0;
+#if CPU_SETSIZE > 1
+  cpumask |= SRC_SCR_CORE1_ENABLE;
+#endif
+#if CPU_SETSIZE > 2
+  cpumask |= SRC_SCR_CORE2_ENABLE;
+#endif
+#if CPU_SETSIZE > 3
+  cpumask |= SRC_SCR_CORE3_ENABLE;
+#endif
+
+  regval  = getreg32(IMX_SRC_SCR);
+  regval &= ~cpumask;
+  putreg32(regval, IMX_SRC_SCR);
+}
+
+/****************************************************************************
+ * Name: imx_cpu_enable
+ *
+ * Description:
+ *   Called from CPU0 to enable all other CPUs.  The enabled CPUs will start
+ *   execution at __cpuN_start and, after very low-level CPU initialization
+ *   has been performed, will branch to arm_cpu_boot()
+ *   (see arch/arm/src/armv7-a/smp.h)
+ *
+ * Input Parameters:
+ *   None
+ *
+ * Returned Value:
+ *   None
+ *
+ ****************************************************************************/
+
+void imx_cpu_enable(void)
+{
+  start_t bootaddr;
+  uintptr_t regaddr;
+  uint32_t regval;
+  int cpu;
+
+  for (cpu = 1; cpu < CPU_SETSIZE; cpu++)
+    {
+#ifdef CONFIG_ARCH_ADDRENV
+      /* Copy cpu0 page table to each cpu. */
+
+      memcpy((uint32_t *)(PGTABLE_BASE_VADDR + PGTABLE_SIZE * cpu),
+             (uint32_t *)PGTABLE_BASE_VADDR, PGTABLE_SIZE);
+      UP_DSB();
+#endif
+
+      /* Set the start up address */
+
+      regaddr  = g_cpu_gpr[cpu];
+      bootaddr = g_cpu_boot[cpu];
+      putreg32((uint32_t)bootaddr, regaddr);
+
+      /* Then enable the CPU */
+
+      regval   = getreg32(IMX_SRC_SCR);
+      regval  |= g_cpu_ctrl[cpu];
+      putreg32(regval, IMX_SRC_SCR);
+    }
+}
+
+/****************************************************************************
+ * Name: arm_cpu_boot
+ *
+ * Description:
+ *   Continues the C-level initialization started by the assembly language
+ *   __cpu[n]_start function.  At a minimum, this function needs to
+ *   initialize interrupt handling and, perhaps, wait on WFI for
+ *   arm_cpu_start() to issue an SGI.
+ *
+ *   This function must be provided by the each ARMv7-A MCU and implement
+ *   MCU-specific initialization logic.
+ *
+ * Input Parameters:
+ *   cpu - The CPU index.  This is the same value that would be obtained by
+ *      calling this_cpu();
+ *
+ * Returned Value:
+ *   Does not return.
+ *
+ ****************************************************************************/
+
+void arm_cpu_boot(int cpu)
+{
+  /* Enable SMP cache coherency for the CPU */
+
+  arm_enable_smp(cpu);
+
+  /* Initialize the FPU */
+
+  arm_fpuconfig();
+
+  /* Initialize the Generic Interrupt Controller (GIC) for CPUn (n != 0) */
+
+  up_irqinitialize();
+
+#ifdef CONFIG_ARCH_PERF_EVENTS
+  arm_perf_secondary_init();
+#endif
+
+  /* The next thing that we expect to happen is for logic running on CPU0
+   * to call up_cpu_start() which generate an SGI and a context switch to
+   * the configured NuttX IDLE task.
+   */
+
+  for (; ; )
+    {
+      asm("WFI");
+    }
+}
+#endif /* CONFIG_SMP */

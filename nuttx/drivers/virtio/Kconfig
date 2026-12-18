@@ -1,0 +1,245 @@
+############################################################################
+# drivers/virtio/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config DRIVERS_VIRTIO
+	bool
+	select OPENAMP
+	default n
+
+config DRIVERS_VIRTIO_MMIO
+	bool "Virtio MMIO Device Support"
+	default n
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_MMIO_QUEUE_LEN
+	int "Virtio MMIO Virtio Queue Length"
+	default 0
+	range 0 1024
+	depends on DRIVERS_VIRTIO_MMIO
+	---help---
+		If this value equals to 0, use the max queue length get from
+		mmio register.
+
+config DRIVERS_VIRTIO_PCI
+	bool "Virtio PCI Device Support"
+	default n
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_PCI_POLLING_PERIOD
+	int "Virtio PCI Polling Period (us)"
+	depends on DRIVERS_VIRTIO_PCI
+	default 0
+	---help---
+		if Polling Period <= 0, not support polling mode.
+		if Polling Period > 0, support polling mode, and it represent
+		polling period (us).
+
+config DRIVERS_VIRTIO_BLK
+	bool "Virtio block support"
+	depends on !DISABLE_MOUNTPOINT
+	default n
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_CRYPTO
+	bool "Virtio Crypto support"
+	depends on CRYPTO_CRYPTODEV
+	default n
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_GPU
+	bool "Virtio gpu support"
+	default n
+	depends on VIDEO_FB
+	select FB_UPDATE
+	select DRIVERS_VIRTIO
+
+choice
+	prompt "Select virtio-gpu framebuffer format"
+	default DRIVERS_VIRTIO_GPU_XRGB8888
+	depends on DRIVERS_VIRTIO_GPU
+
+config DRIVERS_VIRTIO_GPU_XRGB8888
+	bool "XRGB8888"
+
+config DRIVERS_VIRTIO_GPU_RGB565
+	bool "RGB565 (Supported by virtio-gpu-gl)"
+
+endchoice
+
+config DRIVERS_VIRTIO_I2C
+	bool "Virtio I2C support"
+	default n
+	select I2C
+	select DRIVERS_VIRTIO
+	---help---
+		Enable the native VirtIO I2C frontend driver.  It probes a VirtIO
+		I2C adapter device (device ID 34), exposes a NuttX I2C lower-half
+		instance through virtio_i2c_get_master(), and submits transfers
+		through the request virtqueue using the OASIS VirtIO I2C wire format.
+
+config DRIVERS_VIRTIO_INPUT
+	bool "Virtio input support"
+	depends on INPUT
+	select INPUT_TOUCHSCREEN
+	select INPUT_KEYBOARD
+	select INPUT_MOUSE
+	default n
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_NET
+	bool "Virtio network support"
+	depends on NETDEVICES
+	default n
+	select ARCH_HAVE_NETDEV_STATISTICS
+	select NETDEV_LATEINIT
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_NET_BUFNUM
+	int "Virtio network driver buffer number"
+	default 0
+	depends on DRIVERS_VIRTIO_NET
+	---help---
+		The buffer number in each virtqueue. (We have 2 virtqueues.)
+		If this value equals to 0, use CONFIG_IOB_NBUFFERS / 4 for each.
+		Normally we get just a little improvement for >8 buffers, and very little for >32.
+
+config DRIVERS_VIRTIO_PING
+	bool "Virtio ping support"
+	default n
+	select DRIVERS_VIRTIO
+	---help---
+		Enable the virtio (driver-side) ping backend, a diagnostic-only
+		device used to measure VirtIO layer connectivity, round trip latency
+		and throughput.  Unlike RPMSG ping, this measures the bare virtqueue
+		path, so the two can be compared to attribute cross core cost
+		between the vring/notification layer and the RPMSG framework.
+		Requires the peer core to enable DRIVERS_VHOST_PING.
+
+config DRIVERS_VIRTIO_RNG
+	bool "Virtio rng support"
+	default n
+	select ARCH_HAVE_RNG
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_RPMB
+	bool "Virtio RPMB support"
+	default n
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_RPMSG
+	bool "Virtio Rpmsg support"
+	default n
+	select RPMSG_VIRTIO
+	select DRIVERS_VIRTIO
+
+config DRIVERS_VIRTIO_SERIAL
+	bool "Virtio serial support"
+	depends on SERIAL
+	default n
+	select SERIAL_RXDMA
+	select SERIAL_TXDMA
+	select DRIVERS_VIRTIO
+
+if DRIVERS_VIRTIO_SERIAL
+config DRIVERS_VIRTIO_SERIAL_BUFSIZE
+	int "Virtio serial driver buffer size"
+	default 1024
+
+config DRIVERS_VIRTIO_SERIAL_CONSOLE
+	bool "Virtio serial console"
+	default n
+	select SERIAL_CONSOLE
+	---help---
+		This enables using first virtio serial device as console.
+
+config DRIVERS_VIRTIO_SERIAL_NAME
+	string "Virtio serial driver name"
+	default ""
+	---help---
+		Using this config to custom the virtio serial registered device name,
+		using ";" to split the names.
+		For example, if DRIVERS_VIRTIO_SERIAL_NAME = "ttyBT;ttyTEL" and pass
+		three virtio-serial devices to the qemu, we will get three uart devices
+		with names: "/dev/ttyBT", "/dev/ttyTEL", "/dev/ttyV2"
+endif
+
+config DRIVERS_VIRTIO_SOUND
+	bool "Virtio sound support"
+	default n
+	depends on DRIVERS_AUDIO
+	select DRIVERS_VIRTIO
+
+if DRIVERS_VIRTIO_SOUND
+config DRIVERS_VIRTIO_SOUND_PERIOD_TIME
+	int "Virtio snd driver period time"
+	default 40
+
+config DRIVERS_VIRTIO_SND_BUFFER_COUNT
+	int "Virtio snd driver buffer count"
+	default 6
+endif
+
+config DRIVERS_VIRTIO_SPI
+	bool "Virtio SPI support"
+	depends on SPI && SPI_EXCHANGE
+	default n
+	select DRIVERS_VIRTIO
+	---help---
+		Enable the native VirtIO SPI frontend driver.  It probes a VirtIO
+		SPI device (device ID 45), reads the SPI configuration space,
+		exposes a NuttX SPI lower-half instance through
+		virtio_spi_get_master(), and submits transfers through the request
+		virtqueue using the Linux-compatible VirtIO SPI wire format.
+
+config DRIVERS_VIRTIO_GPIO
+	bool "Virtio GPIO support"
+	depends on IOEXPANDER
+	default n
+	select DRIVERS_VIRTIO
+	---help---
+		Enable the native VirtIO GPIO frontend driver.  It probes a VirtIO
+		GPIO device (device ID 41), exposes a NuttX ioexpander instance
+		through virtio_gpio_get_ioe(), and submits line requests through the
+		request virtqueue using the OASIS VirtIO GPIO wire format.
+
+		With IOEXPANDER_INT_ENABLE the driver also negotiates
+		VIRTIO_GPIO_F_IRQ and delivers line interrupts over the eventq;
+		without it the feature is declined and lines are polled only.
+
+config DRIVERS_VIRTIO_GPIO_LOWER_HALF
+	bool "Register the virtio gpio lines as /dev/gpioN"
+	depends on DRIVERS_VIRTIO_GPIO && GPIO_LOWER_HALF
+	default n
+	---help---
+		Register every line the frontend probes as /dev/gpio<minor>,
+		starting at DRIVERS_VIRTIO_GPIO_MINOR.  The frontend probes when
+		rptun comes up, after board initialization, so a board cannot
+		register these pins itself.
+
+config DRIVERS_VIRTIO_GPIO_MINOR
+	int "First gpio minor of the virtio gpio lines"
+	depends on DRIVERS_VIRTIO_GPIO_LOWER_HALF
+	default 1000

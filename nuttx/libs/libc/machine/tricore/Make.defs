@@ -1,0 +1,124 @@
+############################################################################
+# libs/libc/machine/tricore/Make.defs
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+
+ifeq ($(CONFIG_TRICORE_TOOLCHAIN_TASKING),y)
+TRICORE_SUBDIR = tasking
+else
+TRICORE_SUBDIR = gnu
+endif
+
+# TASKING toolchain: build a fake libc_fpu.a to override the toolchain's
+# default C library and provide stubs for the symbols the linker still
+# references (see tricore_libc.c for details).
+
+ifeq ($(CONFIG_TRICORE_TOOLCHAIN_TASKING),y)
+
+EXTRA_ARCHIVES += libc_fpu$(LIBEXT)
+
+tricore_libc$(OBJEXT): machine/tricore/tricore_libc.c
+	$(call COMPILE, $<, $@)
+
+libc_fpu$(LIBEXT): tricore_libc$(OBJEXT)
+	$(call ARCHIVE, $@, $<)
+
+$(TOPDIR)$(DELIM)staging$(DELIM)libc_fpu$(LIBEXT): libc_fpu$(LIBEXT)
+	$(Q) $(call INSTALL_LIB,$<,$@)
+
+libc$(LIBEXT) libkc$(LIBEXT): \
+        $(TOPDIR)$(DELIM)staging$(DELIM)libc_fpu$(LIBEXT)
+
+endif
+
+AFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)libs$(DELIM)libc$(DELIM)machine$(DELIM)tricore
+
+ifeq ($(CONFIG_ARCH_SETJMP_H),y)
+ASRCS += arch_setjmp$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_MEMCPY),y)
+ASRCS += arch_memcpy$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_MEMSET),y)
+ASRCS += arch_memset$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_MEMMOVE),y)
+ASRCS += arch_memmove$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_MEMCMP),y)
+ASRCS += arch_memcmp$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_MEMCHR),y)
+ASRCS += arch_memchr$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRCPY),y)
+ASRCS += arch_strcpy$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRCMP),y)
+ASRCS += arch_strcmp$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRLEN),y)
+ASRCS += arch_strlen$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRCHR),y)
+ASRCS += arch_strchr$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRCHRNUL),y)
+ASRCS += arch_strchrnul$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRNCMP),y)
+ASRCS += arch_strncmp$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRNLEN),y)
+ASRCS += arch_strnlen$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRRCHR),y)
+ASRCS += arch_strrchr$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STRNCPY),y)
+ASRCS += arch_strncpy$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_LIBC_ARCH_STPCPY),y)
+ASRCS += arch_stpcpy$(ASMEXT)
+endif
+
+ifeq ($(CONFIG_TRICORE_TOOLCHAIN_TASKING),y)
+CSRCS += tricore_cxx_initialize.c
+endif
+
+DEPPATH += --dep-path machine/tricore/$(TRICORE_SUBDIR)
+DEPPATH += --dep-path machine/tricore
+VPATH += :machine/tricore/$(TRICORE_SUBDIR)
+VPATH += :machine/tricore

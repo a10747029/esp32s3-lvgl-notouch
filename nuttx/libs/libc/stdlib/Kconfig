@@ -1,0 +1,94 @@
+############################################################################
+# libs/libc/stdlib/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+menu "stdlib Options"
+
+config LIBC_HOMEDIR
+	string "Home directory"
+	default "/"
+	---help---
+		The home directory to use with operations like such as 'cd ~'.
+		It is also the current directory of a task group that has not
+		called chdir() (inside its chroot() root).
+
+config LIBC_TMPDIR
+	string "Temporary file directory"
+	default "/tmp"
+	---help---
+		If a write-able file system is selected, this string will be
+		provided to specify the full path to a directory where temporary
+		files can be created.  This would be a good application of RAM disk:
+		To provide temporary storage for application data.
+
+config LIBC_MAX_TMPFILE
+	int "Maximum size of a temporary file path"
+	default 32
+	---help---
+		If a write-able file system is selected, then temporary file may be
+		supported at the path provided by LIBC_TMPDIR.  The tmpnam() interface
+		keeps a static copy of this last filename produced; this value is the
+		maximum size of that last filename.  This size is the size of the full
+		file path.
+
+config LIBC_MAX_EXITFUNS
+	int "Number of preallocated exit functions"
+	default 1 if ELF && HAVE_CXX
+	default 0
+	---help---
+		The number of exit functions (atexit(), on_exit(), at_quick_exit()
+		and the C++ __cxa_atexit()) that the task information of each
+		process holds.  More functions come from the heap, 8 at a time,
+		so the number is limited only by memory.  The entries in the task
+		information need no heap, also not at start-up.
+
+		With 0, there are no exit functions: atexit(), on_exit() and
+		at_quick_exit() are not built, so a program that calls them does
+		not link, and __cxa_atexit() registers nothing (the destructors
+		of static C++ objects do not run).  A C++ ELF program is built with
+		-fno-use-cxa-atexit, so a static object calls atexit() (GCC: a
+		static object in a function, Clang: every static object).  That is
+		why the default is 1 when both ELF and C++ are enabled.
+
+config LIBC_DISABLE_HEXSTR_TO_FLOAT
+	bool "Disable hex-string to float/double conversions"
+	default DEFAULT_SMALL
+	---help---
+		Disables parsing of hexadecimal floating-point constants (C99 %a),
+		e.g., "0x1.fp3", in strtod(), strtof(), strtold(), and sscanf("%a").
+		This saves flash space since hex-float parsing adds significant code
+		and is rarely needed in embedded systems. Decimal float parsing remains
+		available.
+
+config LIBC_QSORT_SMALL
+	bool "Use compact small qsort implementation"
+	default DEFAULT_SMALL
+	---help---
+		Select a small, non-recursive heapsort-based qsort() implementation
+		instead of the full Bentley-McIlroy quicksort.  Reduces static code
+		size at the cost of average-case performance (still O(n log n)
+		worst-case).  Intended for size-constrained systems.
+
+endmenu # stdlib Options

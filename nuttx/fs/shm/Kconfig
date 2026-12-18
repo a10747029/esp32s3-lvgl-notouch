@@ -1,0 +1,63 @@
+############################################################################
+# fs/shm/Kconfig
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.  The
+# ASF licenses this file to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance with the
+# License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+############################################################################
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config FS_SHMFS
+	bool "Shared memory support"
+	default n
+	select ARCH_VMA_MAPPING if BUILD_KERNEL
+	---help---
+		Include support for shm_open() and shm_close.
+
+if FS_SHMFS
+
+config FS_SHMFS_VFS_PATH
+	string "Path to shared memory object storage"
+	default "/var/shm"
+	---help---
+		The path to where shared memory objects will exist in the VFS
+		namespace.
+
+config FS_SHMFS_NO_ALIGN
+	bool "Skip cache-line alignment/padding of shm objects"
+	default n
+	---help---
+		Skip cache-line alignment of the shm object metadata header and
+		the object length. Saves RAM in FLAT builds where shm objects
+		are never used as DMA targets and no cache maintenance is
+		performed on their contents. Callers that need DMA-safe shm
+		buffers must not enable this.
+
+config FS_SHMFS_NAME_INITIAL_SLASH
+	bool "shm object name (starts with '/')"
+	default n
+	---help---
+		POSIX.1-2001 requires that shm object names must start with a '/'
+		character. When enabled, creating/opening a shared memory object
+		with a name not starting with '/' will return an error.
+		POSIX.1-2008 makes non-slash names implementation-defined.
+		Disabled by default to maintain backward compatibility.
+
+endif # FS_SHMFS
